@@ -147,7 +147,7 @@ class LineOfSight:
         cornerVect.normalize_ip()
 
         if (not wall.onScreenPos.collidepoint(vect(corner) - cornerVect)
-                or cornerVect.y == 0 or cornerVect.x == 0):  # Checks if the corner is an outer corner.
+                or cornerVect.y == 0 or cornerVect.x == 0):
 
             cornerVect.scale_to_length(dist + 2000)
             return cornerVect + CENTER

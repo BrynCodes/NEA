@@ -93,9 +93,11 @@ class GameState:
     def renderEnemies(self, layer):
         enemies = {}
         for point in layer:
-            enemy = enemies.setdefault(point.properties['ID'], Enemy(self.groupData, (point.x, point.y)))
-            if enemy is not None:
-                enemy.addPos((point.x, point.y))
+            if point.properties['ID'] in enemies:
+                enemies[point.properties['ID']].addPos((point.x, point.y))
+            else:
+                enemies[point.properties['ID']] = Enemy(self.groupData, (point.x, point.y))
+
 
     def update(self, win, dt):
         self.allSprites.cDraw(win, self.player, dt)

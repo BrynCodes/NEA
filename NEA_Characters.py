@@ -1,4 +1,5 @@
 from functools import lru_cache
+from random import randint
 
 from NEA_Constants import *
 from NEA_Sprites import Gun
@@ -60,6 +61,7 @@ class Character(py.sprite.Sprite):
         self.fullHealth = health
         self.health = health
         self.hidden = False
+        self.speed = 300
 
         self.gun = Gun(self, groupData.allSprites, *groups)
         groupData.allSprites.addSpecial(self.gun)
@@ -88,18 +90,38 @@ class Character(py.sprite.Sprite):
                     self.rect.centery = self.hitBox.centery
 
     def walk(self):
-        speed = 200  # 300
-        self.rect.centerx += self.direction.x * speed * self.dt
+        self.rect.centerx += self.direction.x * self.speed * self.dt
         self.hitBox.centerx = self.rect.centerx
         self.collisionCheck('x')
-        self.rect.centery += self.direction.y * speed * self.dt
+        self.rect.centery += self.direction.y * self.speed * self.dt
         self.hitBox.centery = self.rect.centery
         self.collisionCheck('y')
+
+    def faceTowards(self, vector):
+        if abs(vector.x) >= abs(vector.y):
+            if vector.x > 0:
+                self.facing = 'E'
+                self.facingVect = vect(1, 0)
+            elif vector.x < 0:
+                self.facing = 'W'
+                self.facingVect = vect(-1, 0)
+        else:
+            if vector.y > 0:
+                self.facing = 'S'
+                self.facingVect = vect(0, 1)
+
+            elif vector.y < 0:
+                self.facing = 'N'
+                self.facingVect = vect(0, -1)
+
+    def updateFacing(self):
+        self.faceTowards(self.direction)
 
     def animate(self):
         frames, rate = ((self.walkingImages[self.facing], 8) if self.direction else (self.idleImages[self.facing], 3))
         self.animationCount = (self.animationCount + rate * self.dt) % len(frames)
         self.ogImage = frames[int(self.animationCount)]
+        self.image = self.ogImage
 
     def input(self):
         pass
@@ -119,6 +141,7 @@ class Character(py.sprite.Sprite):
 
         self.input()
         self.walk()
+        self.updateFacing()
         if self.animation:
             self.animate()
         self.ySort = self.rect.centery
@@ -128,20 +151,54 @@ class Enemy(Character):
 
     def __init__(self, groupData, pos, *, dirName='Enemy', health=100, groups=()):
         super().__init__(groupData, pos, dirName=dirName, health=health, groups=(groupData.unseeables, *groups))
+        self.wanderTarget = vect()
+        self.wanderTimer = 1.5
+        self.randomPoint = vect()
+        self.alerted = False
         self.playerAngle = None
         self.healthBar = HealthBar(self)
         groupData.allSprites.addSpecial(self.healthBar)
-        self.vision = py.FRect()
         self.playerVect = vect(CENTER) - self.onScreenPos.center
+        self.movementPositions = [pos]
+        self.speed = 200
 
     def input(self):
         self.playerVect = vect(CENTER) - self.onScreenPos.center
-        self.playerAngle = self.facingVect.angle_to(self.playerVect)
-        if 80 > self.playerAngle > -80 and self.playerVect.magnitude_squared() < 100000:
-            self.gun.rotateToTarget(CENTER)
+        inRange = self.playerVect.magnitude_squared() < 300000
+        inCone = (self.playerVect.length() > 0 and
+                  self.facingVect.dot(self.playerVect.normalize()) > COS_VIEW)
+        if inRange and (inCone or self.alerted):
+            self.alerted = True
+            self.targetPlayer()
+        else:
+            self.alerted = False
+            self.wanderTarget = vect()
+            self.direction = vect()
+
+    def targetPlayer(self):
+        self.gun.rotateToTarget(CENTER)
+        playerDistance = self.playerVect.magnitude_squared()
+        if playerDistance > 100000:
+            self.wanderTarget = vect()
+            self.direction = self.playerVect.normalize()
+            return
+
+        elif playerDistance < 45000:
+            self.wanderTimer -= self.dt
+            if self.wanderTarget and (self.wanderTarget - self.rect.center).length() <= max(4, self.speed * self.dt):
+                self.wanderTarget = vect()
+            if not self.wanderTarget or self.wanderTimer <= 0:
+                point = vect()
+                point.from_polar((randint(20, 50), randint(0, 360)))
+                self.wanderTarget = self.rect.center + point
+                self.wanderTimer = 1.5
+            self.direction = (self.wanderTarget - self.rect.center).normalize()
 
     def addPos(self, pos):
-        pass
+        self.movementPositions.append(pos)
+
+    def updateFacing(self):
+        self.faceTowards(self.playerVect if self.alerted else self.direction)
 
 
 class Player(Character):
@@ -159,26 +216,18 @@ class Player(Character):
         if py.mouse.get_just_pressed()[0]:
             self.gun.fire(self.groupData.walls, self.groupData.seeables)
 
-    def animate(self):
-        super().animate()
-        self.image = self.ogImage
-
     def input(self):
         self.gunControls()
         keys = py.key.get_pressed()
         inputDir = vect()
         if keys[K_w]:
             inputDir.y = -1
-            self.facing = 'N'
         if keys[K_s]:
             inputDir.y = 1
-            self.facing = 'S'
         if keys[K_a]:
             inputDir.x = -1
-            self.facing = 'W'
         if keys[K_d]:
             inputDir.x = 1
-            self.facing = 'E'
         if inputDir:
             inputDir.normalize_ip()
             # if not py.mixer.get_busy():

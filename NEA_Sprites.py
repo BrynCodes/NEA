@@ -95,6 +95,7 @@ class Gun(py.sprite.Sprite):
     def __init__(self, character, allSprites, *groups):
         super().__init__(*groups)
 
+        self.recoilOffset = 0
         imagePath = ASSETSPATH / 'Gun'
         self.angle = 0
         self.allSprites = allSprites
@@ -113,15 +114,20 @@ class Gun(py.sprite.Sprite):
         self.direction = vect(60, 0)
 
     def updateScreenPos(self, offset):
-        self.onScreenPos.center = self.character.onScreenPos.center + self.direction
+        kick = -self.direction.normalize() * self.recoilOffset
+        self.onScreenPos.center = self.character.onScreenPos.center + self.direction + kick
         return self.onScreenPos
 
     def rotateToTarget(self, target):
         self.direction = vect()
+        self.ogImage = self.unrotatedImage.copy()
         tempVect = vect(target) - vect(self.character.onScreenPos.center)
         self.angle = degrees(atan2(tempVect.y, tempVect.x))
         self.direction.from_polar((60, self.angle))
-        self.ogImage = py.transform.rotate(self.unrotatedImage, -self.angle)
+
+        if self.angle > 90 or self.angle < -90:
+            self.ogImage = py.transform.flip(self.ogImage, False, True)
+        self.ogImage = py.transform.rotate(self.ogImage, -self.angle)
         self.image = self.ogImage.copy()
         self.rect.size = self.ogImage.get_size()
         self.onScreenPos.size = self.ogImage.get_size()
@@ -131,9 +137,17 @@ class Gun(py.sprite.Sprite):
         tempVect.from_polar((76, self.angle))
         Bullet(self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
                walls, self.bulletFrames, self.allSprites)
+        self.recoil()
+
+    def recoil(self):
+        self.recoilOffset = min(self.recoilOffset + 8, 16)
 
     def update(self, dt):
         self.dt = dt
+        if self.recoilOffset:
+            self.recoilOffset *= 0.5 ** (dt / 0.04)
+            if self.recoilOffset < 0.05:
+                self.recoilOffset = 0
 
 
 class Tile(py.sprite.Sprite):

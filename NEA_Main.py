@@ -16,7 +16,7 @@ class Game:
 
     def run(self):
         while self.running:
-            dt = self.clock.tick(120) / 1000
+            dt = min(self.clock.tick(120) / 1000, 1 / 30)
             self.gameWindow.fill((26, 26, 26))
             for event in py.event.get():
                 if event.type == py.QUIT:
