@@ -1,5 +1,10 @@
 from functools import lru_cache
+from os import listdir
 from random import randint
+
+import pygame as py
+from pygame import Vector2 as vect
+from pygame.constants import *
 
 from NEA_Constants import *
 from NEA_Sprites import Gun
@@ -121,7 +126,6 @@ class Character(py.sprite.Sprite):
         frames, rate = ((self.walkingImages[self.facing], 8) if self.direction else (self.idleImages[self.facing], 3))
         self.animationCount = (self.animationCount + rate * self.dt) % len(frames)
         self.ogImage = frames[int(self.animationCount)]
-        self.image = self.ogImage
 
     def input(self):
         pass
@@ -215,6 +219,10 @@ class Player(Character):
         self.gun.rotateToTarget(py.mouse.get_pos())
         if py.mouse.get_just_pressed()[0]:
             self.gun.fire(self.groupData.walls, self.groupData.seeables)
+
+    def animate(self):
+        super().animate()
+        self.image = self.ogImage.copy()
 
     def input(self):
         self.gunControls()

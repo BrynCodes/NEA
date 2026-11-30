@@ -1,4 +1,5 @@
-from pytmx import TiledTileLayer, TiledObjectGroup
+import pygame as py
+from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
 from NEA_Characters import Player, Enemy, GroupData
 from NEA_Constants import *
@@ -97,7 +98,6 @@ class GameState:
                 enemies[point.properties['ID']].addPos((point.x, point.y))
             else:
                 enemies[point.properties['ID']] = Enemy(self.groupData, (point.x, point.y))
-
 
     def update(self, win, dt):
         self.allSprites.cDraw(win, self.player, dt)

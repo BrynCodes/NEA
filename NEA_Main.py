@@ -1,3 +1,5 @@
+import pygame as py
+
 from NEA_Constants import *
 from NEA_states import GameState, StateManager
 
