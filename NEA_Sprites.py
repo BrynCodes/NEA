@@ -1,3 +1,5 @@
+from math import degrees, atan2
+
 from NEA_Constants import *
 
 

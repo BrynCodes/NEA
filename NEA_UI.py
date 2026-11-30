@@ -183,7 +183,7 @@ class LineOfSight:
         allCorners += shadowCorners
 
         if len(allCorners) > 2:
-            py.draw.polygon(self.drawSurface, py.Color(0, 0, 0, 100), allCorners)  # 200
+            py.draw.polygon(self.drawSurface, py.Color(0, 0, 0, 200), allCorners)  # 200
 
             # for i, corner in enumerate(allCorners, 1):
             #     py.draw.circle(self.drawSurface, 'white', corner, 10)
