@@ -1,4 +1,3 @@
-import pygame as py
 from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
 from NEA_Characters import Player, Enemy, GroupData
