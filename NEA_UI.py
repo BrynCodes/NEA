@@ -5,7 +5,7 @@ from NEA_Constants import *
 
 FILEPATH = ASSETSPATH / 'HUD'
 py.font.init()
-FONT = py.font.Font(ASSETSPATH / 'arial.ttf', 10)
+FONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 50)
 
 
 class LineOfSight:
@@ -262,6 +262,8 @@ class HUD:
         self.portrait = py.image.load(FILEPATH / 'portrait.png').convert_alpha()
         self.portraitRect = self.portrait.get_frect(bottomleft=(16, 704))
         HUDHealthBar(player, self.sprites)
+        self.player = player
+
 
     def update(self, dt, win):
         self.dt = dt
@@ -270,6 +272,7 @@ class HUD:
 
         win.blit(self.healthOutline, self.healthOutlineRect)
         win.blit(self.portrait, self.portraitRect)
+        win.blit(FONT.render(self.player.getAmmo('str'),False,'White'),(143, 618))
 
 
 class HUDHealthBar(py.sprite.Sprite):

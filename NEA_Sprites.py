@@ -101,6 +101,8 @@ class Gun(py.sprite.Sprite):
         super().__init__(*groups)
 
         self.recoilOffset = 0
+        self.bulletNum = 20
+        self.bulletMax = self.bulletNum
         imagePath = ASSETSPATH / 'Gun'
         self.angle = 0
         self.allSprites = allSprites
@@ -138,11 +140,18 @@ class Gun(py.sprite.Sprite):
         self.onScreenPos.size = self.ogImage.get_size()
 
     def fire(self, walls, seeables):
-        tempVect = vect()
-        tempVect.from_polar((76, self.angle))
-        Bullet(self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
-               walls, self.bulletFrames, self.allSprites)
-        self.recoil()
+        if self.bulletNum == 0:
+            self.reload()
+        else:
+            tempVect = vect()
+            tempVect.from_polar((76, self.angle))
+            Bullet(self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
+                   walls, self.bulletFrames, self.allSprites)
+            self.recoil()
+            self.bulletNum -= 1
+
+    def reload(self):
+        pass
 
     def recoil(self):
         self.recoilOffset = min(self.recoilOffset + 8, 16)
