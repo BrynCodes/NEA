@@ -1,11 +1,8 @@
-import pygame as py
 from pygame import Vector2 as vect
 
 from NEA_Constants import *
 
 FILEPATH = ASSETSPATH / 'HUD'
-py.font.init()
-FONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 50)
 
 
 class LineOfSight:

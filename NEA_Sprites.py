@@ -1,6 +1,5 @@
 from math import degrees, atan2
 
-import pygame as py
 from pygame import Vector2 as vect
 
 from NEA_Constants import *
@@ -103,6 +102,7 @@ class Gun(py.sprite.Sprite):
         self.recoilOffset = 0
         self.bulletNum = 20
         self.bulletMax = self.bulletNum
+        self.reloading = False
         imagePath = ASSETSPATH / 'Gun'
         self.angle = 0
         self.allSprites = allSprites
@@ -115,6 +115,9 @@ class Gun(py.sprite.Sprite):
         self.rect = self.image.get_frect(center=self.pos)
         self.onScreenPos = self.image.get_frect(center=self.pos)
         self.bulletFrames = [py.image.load(imagePath / 'Bullet' / f'Bullet_{i}.png').convert_alpha() for i in range(4)]
+        self.reloadChannel = py.mixer.Channel(0)
+        self.reloadSound = py.mixer.Sound(ASSETSPATH / 'SFX' / 'reload.wav')
+        self.reloadSound.set_volume(0.2)
 
         self.ySort = 10000
         self.properties = []
@@ -140,24 +143,33 @@ class Gun(py.sprite.Sprite):
         self.onScreenPos.size = self.ogImage.get_size()
 
     def fire(self, walls, seeables):
+        if self.reloading:
+            return
         if self.bulletNum == 0:
             self.reload()
-        else:
-            tempVect = vect()
-            tempVect.from_polar((76, self.angle))
-            Bullet(self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
-                   walls, self.bulletFrames, self.allSprites)
-            self.recoil()
-            self.bulletNum -= 1
+            return
+        tempVect = vect()
+        tempVect.from_polar((76, self.angle))
+        Bullet(self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
+               walls, self.bulletFrames, self.allSprites)
+        self.recoil()
+        self.bulletNum -= 1
 
     def reload(self):
-        pass
+        self.reloadChannel.play(self.reloadSound)
+        self.reloading = True
+
+
 
     def recoil(self):
         self.recoilOffset = min(self.recoilOffset + 8, 16)
 
     def update(self, dt):
         self.dt = dt
+        if self.reloading and not self.reloadChannel.get_busy():
+            self.reloading = False
+            self.bulletNum = self.bulletMax
+
         if self.recoilOffset:
             self.recoilOffset *= 0.5 ** (dt / 0.04)
             if self.recoilOffset < 0.05:

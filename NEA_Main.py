@@ -1,5 +1,3 @@
-import pygame as py
-
 from NEA_Constants import *
 from NEA_states import GameState, StateManager
 
@@ -7,7 +5,10 @@ from NEA_states import GameState, StateManager
 class Game:
 
     def __init__(self):
+        py.mixer.pre_init(44100, -16, 2, 512)
         py.init()
+        py.mixer.set_reserved(1)
+
         self.gameWindow = py.display.set_mode(SCREENSIZE)
         self.clock = py.time.Clock()
         self.running = True
