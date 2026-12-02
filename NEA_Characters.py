@@ -2,7 +2,6 @@ from functools import lru_cache
 from os import listdir
 from random import randint
 
-import pygame as py
 from pygame import Vector2 as vect
 from pygame.constants import *
 
@@ -219,12 +218,13 @@ class Player(Character):
         self.gun.rotateToTarget(py.mouse.get_pos())
         if py.mouse.get_just_pressed()[0]:
             self.gun.fire(self.groupData.walls, self.groupData.seeables)
+        if py.key.get_just_pressed()[K_r]:
+            self.gun.reload()
 
-    def getAmmo(self,returnType):
+    def getAmmo(self, returnType):
         if returnType == 'str':
             return f'{self.gun.bulletNum}/{self.gun.bulletMax}'
         return 'x'
-
 
     def animate(self):
         super().animate()

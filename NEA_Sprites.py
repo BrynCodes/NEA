@@ -156,10 +156,10 @@ class Gun(py.sprite.Sprite):
         self.bulletNum -= 1
 
     def reload(self):
+        if self.reloading or self.bulletMax == self.bulletNum:
+            return
         self.reloadChannel.play(self.reloadSound)
         self.reloading = True
-
-
 
     def recoil(self):
         self.recoilOffset = min(self.recoilOffset + 8, 16)
