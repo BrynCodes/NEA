@@ -21,10 +21,8 @@ running = True
 
 rect = win.get_rect()
 
-fill_speed = 30
+fill_speed = 0.5
 angle = 0
-x = 0
-secs = 1
 
 while running:
     dt = min(clock.tick(120) / 1000, 1 / 30)

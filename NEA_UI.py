@@ -1,3 +1,5 @@
+from math import pi, sin
+
 from pygame import Vector2 as vect
 
 from NEA_Constants import *
@@ -148,7 +150,6 @@ class LineOfSight:
 
         if (not wall.onScreenPos.collidepoint(vect(corner) - cornerVect)
                 or cornerVect.y == 0 or cornerVect.x == 0):
-
             cornerVect.scale_to_length(dist + 2000)
             return cornerVect + CENTER
         return False
@@ -252,6 +253,7 @@ class HealthBar(py.sprite.Sprite):
 class HUD:
 
     def __init__(self, player):
+        self.reloadAngle = 0
         self.sprites = py.sprite.Group()
         self.dt = None
         self.healthOutline = py.image.load(FILEPATH / 'HealthBarOutline.png').convert_alpha()
@@ -261,6 +263,16 @@ class HUD:
         HUDHealthBar(player, self.sprites)
         self.player = player
 
+    def drawPie(self, dt, win):
+        self.reloadAngle += 2 * dt * pi / 1.511
+        self.reloadAngle %= pi * 2
+        points = [(294, 642)]
+        numPoints = max(10, int(self.reloadAngle * 30))
+        for i in range(numPoints + 1):
+            polygonAngle = pi / 2 + self.reloadAngle * i / numPoints
+            points.append((294 + 10 * cos(polygonAngle), 642 - 10 * sin(polygonAngle)))
+            if len(points) > 2:
+                py.draw.polygon(win, 'white', points)
 
     def update(self, dt, win):
         self.dt = dt
@@ -269,7 +281,10 @@ class HUD:
 
         win.blit(self.healthOutline, self.healthOutlineRect)
         win.blit(self.portrait, self.portraitRect)
-        win.blit(FONT.render(self.player.getAmmo('str'),False,'White'),(143, 618))
+        win.blit(FONT.render(self.player.getAmmo('str'), False, 'White'), (143, 618))
+
+        if self.player.gun.reloading:
+            self.drawPie(dt, win)
 
 
 class HUDHealthBar(py.sprite.Sprite):
