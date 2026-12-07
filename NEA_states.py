@@ -1,4 +1,3 @@
-import pygame as py
 from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
 from NEA_Characters import Player, Enemy, GroupData
@@ -51,7 +50,7 @@ class GameState:
         self.walls = py.sprite.Group()
         self.seeables = py.sprite.Group()
         self.unseeables = py.sprite.Group()
-        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables)
+        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group())
         self.player = Player(self.groupData)
         self.hud = HUD(self.player)
 

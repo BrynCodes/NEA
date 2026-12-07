@@ -53,7 +53,7 @@ class Group(py.sprite.Group):
 
 class Bullet(py.sprite.Sprite):
 
-    def __init__(self, direction, pos, angle, dt, walls, frames, *groups):
+    def __init__(self, groupData, direction, pos, angle, dt, frames, *groups):
         super().__init__(*groups)
 
         self.dt = dt
@@ -65,7 +65,7 @@ class Bullet(py.sprite.Sprite):
         self.onScreenPos = self.image.get_frect(center=self.pos)
         self.ySort = self.rect.centery
         self.properties = []
-        self.walls = walls
+        self.groupData = groupData
         self.hidden = False
         self.animationCount = 0
 
@@ -90,7 +90,11 @@ class Bullet(py.sprite.Sprite):
     def update(self, dt):
         self.dt = dt
         self.animate()
-        if py.sprite.spritecollideany(self, self.walls) or self.offScreen():
+        characterHit = py.sprite.spritecollideany(self, self.groupData.characterGroup)
+        if py.sprite.spritecollideany(self, self.groupData.walls) or self.offScreen():
+            self.kill()
+        elif characterHit:
+            characterHit.changeHealth(-25)
             self.kill()
 
 
@@ -142,7 +146,7 @@ class Gun(py.sprite.Sprite):
         self.rect.size = self.ogImage.get_size()
         self.onScreenPos.size = self.ogImage.get_size()
 
-    def fire(self, walls, seeables):
+    def fire(self, groupData):
         if self.reloading:
             return
         if self.bulletNum == 0:
@@ -150,8 +154,8 @@ class Gun(py.sprite.Sprite):
             return
         tempVect = vect()
         tempVect.from_polar((76, self.angle))
-        Bullet(self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
-               walls, self.bulletFrames, self.allSprites)
+        Bullet(groupData, self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
+               self.bulletFrames, self.allSprites)
         self.recoil()
         self.bulletNum -= 1
 

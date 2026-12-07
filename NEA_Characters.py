@@ -14,39 +14,45 @@ from NEA_UI import HealthBar, LineOfSight
 def loadFrames(dirName):
     idleImages = {'N': [], 'S': [], 'E': [], 'W': []}
     walkingImages = {'N': [], 'S': [], 'E': [], 'W': []}
+    deathImages = {'N': [], 'S': [], 'E': [], 'W': []}
+
     path = ASSETSPATH / 'Characters' / dirName
     for file in sorted(listdir(path)):
         if 'IDLE' in file:
             imageDict = idleImages
         elif 'WALKING' in file:
             imageDict = walkingImages
+        elif 'DEATH' in file:
+            imageDict = deathImages
+
         for direction, array in imageDict.items():
             if f'_{direction}_' in file:
                 array.append(py.transform.scale_by(py.image.load(f'{path}/{file}').convert_alpha(), 1.2))
-    return idleImages, walkingImages
+    return idleImages, walkingImages, deathImages
 
 
 class GroupData:
 
-    def __init__(self, allSprites, walls, seeables, unseeables):
+    def __init__(self, allSprites, walls, seeables, unseeables, characterGroup):
         self.allSprites = allSprites
         self.walls = walls
         self.seeables = seeables
         self.unseeables = unseeables
+        self.characterGroup = characterGroup
         self.player = None
 
 
 class Character(py.sprite.Sprite):
 
     def __init__(self, groupData, pos, *, dirName='', health=100, groups=()):
-        super().__init__(groupData.allSprites, *groups)
+        super().__init__(groupData.allSprites, groupData.characterGroup, *groups)
         self.groupData = groupData
         self.facing = 'N'
         self.facingVect = vect(0, -1)
         self.animationCount = 0
 
         if dirName:
-            self.idleImages, self.walkingImages = loadFrames(dirName)
+            self.idleImages, self.walkingImages, self.deathImages = loadFrames(dirName)
             self.image = self.idleImages[self.facing][0]
             self.animation = True
         else:
@@ -76,6 +82,14 @@ class Character(py.sprite.Sprite):
         elif healthType == 'full':
             return self.fullHealth
         return self.health
+
+    def changeHealth(self, amount):
+        if self.health + amount < 0:
+            self.health = 0
+        elif self.health + amount > self.fullHealth:
+            self.health = self.fullHealth
+        else:
+            self.health += amount
 
     def collisionCheck(self, axis):
         for wall in py.sprite.spritecollide(self, self.walls, False):
@@ -139,9 +153,6 @@ class Character(py.sprite.Sprite):
 
     def update(self, dt):
         self.dt = dt
-        if py.key.get_just_pressed()[K_k]:
-            self.health = max(0, self.health - 5)
-
         self.input()
         self.walk()
         self.updateFacing()
@@ -154,6 +165,7 @@ class Enemy(Character):
 
     def __init__(self, groupData, pos, *, dirName='Enemy', health=100, groups=()):
         super().__init__(groupData, pos, dirName=dirName, health=health, groups=(groupData.unseeables, *groups))
+        self.deathFrames = []
         self.wanderTarget = vect()
         self.wanderTimer = 1.5
         self.randomPoint = vect()
@@ -164,6 +176,9 @@ class Enemy(Character):
         self.playerVect = vect(CENTER) - self.onScreenPos.center
         self.movementPositions = [pos]
         self.speed = 200
+
+        self.dying = False
+        self.dead = False
 
     def input(self):
         self.playerVect = vect(CENTER) - self.onScreenPos.center
@@ -203,6 +218,34 @@ class Enemy(Character):
     def updateFacing(self):
         self.faceTowards(self.playerVect if self.alerted else self.direction)
 
+    def startDeath(self):
+        self.dying = True
+        self.healthBar.kill()
+        self.gun.kill()
+        self.remove(self.groupData.characterGroup, self.groupData.unseeables)
+        self.deathFrames = self.deathImages[self.facing]
+        self.direction = vect()
+        self.alerted = False
+        self.animationCount = 0
+        self.ySort = self.rect.centery - 100000
+
+    def deathAnimation(self, dt):
+        self.animationCount += 6 * dt
+        self.image = self.deathFrames[int(self.animationCount)]
+        if int(self.animationCount) >= 2:
+            self.dead = True
+
+    def update(self, dt):
+        if self.dead:
+            return
+        if self.dying:
+            self.deathAnimation(dt)
+            return
+        if not self.health:
+            self.startDeath()
+            return
+        super().update(dt)
+
 
 class Player(Character):
 
@@ -217,7 +260,7 @@ class Player(Character):
     def gunControls(self):
         self.gun.rotateToTarget(py.mouse.get_pos())
         if py.mouse.get_just_pressed()[0]:
-            self.gun.fire(self.groupData.walls, self.groupData.seeables)
+            self.gun.fire(self.groupData)
         if py.key.get_just_pressed()[K_r]:
             self.gun.reload()
 
