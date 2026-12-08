@@ -31,8 +31,9 @@ class Group(py.sprite.Group):
         for specialObject in self.specialGroup:
             specialObject.update(*args, **kwargs)
 
-    def cDraw(self, win, target, dt):
-        self.update(dt)
+    def cDraw(self, win, target, dt,update = True):
+        if update:
+            self.update(dt)
         self.camera(target)
         for bg in self.bg:
             win.blit(bg.image, bg.rect.topleft - self.offset)
@@ -46,6 +47,7 @@ class Group(py.sprite.Group):
 
             else:
                 win.blit(spr.image, spr.updateScreenPos(self.offset))
+
         target.lineOfSight.update(win)
         for specialObject in self.specialGroup:
             win.blit(specialObject.image, specialObject.updateScreenPos(self.offset))

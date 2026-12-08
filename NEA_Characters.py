@@ -33,12 +33,13 @@ def loadFrames(dirName):
 
 class GroupData:
 
-    def __init__(self, allSprites, walls, seeables, unseeables, characterGroup):
+    def __init__(self, allSprites, walls, seeables, unseeables, characterGroup,gameState):
         self.allSprites = allSprites
         self.walls = walls
         self.seeables = seeables
         self.unseeables = unseeables
         self.characterGroup = characterGroup
+        self.gameState = gameState
         self.player = None
 
 
@@ -185,7 +186,7 @@ class Enemy(Character):
         inRange = self.playerVect.magnitude_squared() < 300000
         inCone = (self.playerVect.length() > 0 and
                   self.facingVect.dot(self.playerVect.normalize()) > COS_VIEW)
-        if inRange and (inCone or self.alerted):
+        if inRange and (inCone or self.alerted or self.health != self.fullHealth):
             self.alerted = True
             self.targetPlayer()
         else:
@@ -211,6 +212,7 @@ class Enemy(Character):
                 self.wanderTarget = self.rect.center + point
                 self.wanderTimer = 1.5
             self.direction = (self.wanderTarget - self.rect.center).normalize()
+        self.gun.fire(self.groupData)
 
     def addPos(self, pos):
         self.movementPositions.append(pos)
@@ -290,3 +292,9 @@ class Player(Character):
             # if not py.mixer.get_busy():
             #     self.audioMixer.playSound('footsteps')
         self.direction = inputDir
+
+    def update(self, dt):
+        if not self.health:
+            self.groupData.gameState.gameOver = True
+            return
+        super().update(dt)

@@ -5,6 +5,7 @@ from NEA_Constants import *
 from NEA_Sprites import Group, Tile
 from NEA_UI import HUD
 
+GAMEOVERFONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 100)
 
 class State:
 
@@ -46,13 +47,17 @@ class StateManager:
 class GameState:
 
     def __init__(self):
+        self.gameOver = False
         self.allSprites = Group()
         self.walls = py.sprite.Group()
         self.seeables = py.sprite.Group()
         self.unseeables = py.sprite.Group()
-        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group())
+        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group(),self)
         self.player = Player(self.groupData)
         self.hud = HUD(self.player)
+
+        self.gameOverText = GAMEOVERFONT.render('GAME OVER',False,'red')
+        self.gameOverTextRect = self.gameOverText.get_frect(center = CENTER)
 
         self.tileMapSetup()
 
@@ -98,6 +103,9 @@ class GameState:
             else:
                 enemies[point.properties['ID']] = Enemy(self.groupData, (point.x, point.y))
 
+
     def update(self, win, dt):
-        self.allSprites.cDraw(win, self.player, dt)
+        self.allSprites.cDraw(win, self.player, dt,not self.gameOver)
         self.hud.update(dt, win)
+        if self.gameOver:
+            win.blit(self.gameOverText,self.gameOverTextRect)
