@@ -1,4 +1,6 @@
+from enum import Enum, auto
 from functools import lru_cache
+from math import radians, cos
 from os import listdir
 from random import randint, choice, uniform
 
@@ -41,6 +43,8 @@ class GroupData:
         self.characterGroup = characterGroup
         self.gameState = gameState
         self.player = None
+        self.noiseID = 0
+        self.noisePos = None
 
 
 class Character(py.sprite.Sprite):
@@ -76,6 +80,11 @@ class Character(py.sprite.Sprite):
 
         self.gun = Gun(self, groupData.allSprites, *groups)
         groupData.allSprites.addSpecial(self.gun)
+
+        self.dead = False
+        self.dying = False
+        self.deathFrames = []
+
 
     def getHealth(self, healthType):
         if healthType == 'percent':
@@ -152,7 +161,31 @@ class Character(py.sprite.Sprite):
     def walls(self):
         return self.groupData.walls
 
+    def startDeath(self):
+        self.dying = True
+        self.gun.kill()
+        self.remove(self.groupData.characterGroup)
+        self.deathFrames = self.deathImages[self.facing]
+        self.direction = vect()
+        self.animationCount = 0
+        self.ySort = self.rect.centery
+
+    def deathAnimation(self, dt):
+        last = len(self.deathFrames) - 1
+        self.animationCount = min(self.animationCount + 6 * dt, last)
+        self.ogImage = self.deathFrames[int(self.animationCount)]
+        if int(self.animationCount) >= 2:
+            self.dead = True
+
     def update(self, dt):
+        if self.dead:
+            return
+        if self.dying:
+            self.deathAnimation(dt)
+            return
+        if not self.health:
+            self.startDeath()
+            return
         self.dt = dt
         self.input()
         self.walk()
@@ -162,14 +195,19 @@ class Character(py.sprite.Sprite):
         self.ySort = self.rect.centery
 
 
+class State(Enum):
+    PATROL = auto()
+    INVESTIGATE = auto()
+    ATTACK = auto()
+
+
 class Enemy(Character):
     COS_VIEW = cos(radians(80))
 
     def __init__(self, groupData, pos, *, dirName='Enemy', health=100, groups=()):
         super().__init__(groupData, pos, dirName=dirName, health=health, groups=(groupData.unseeables, *groups))
-        self.deathFrames = []
 
-        self.alerted = False
+        self.state = State.PATROL
 
         self.healthBar = HealthBar(self)
         groupData.allSprites.addSpecial(self.healthBar)
@@ -187,6 +225,11 @@ class Enemy(Character):
         self.aimJitter = vect()
         self.jitterTimer = 0
 
+        self.investigateTimer = 0
+        self.lastKnownPos = None
+        self.lastHealth = self.health
+        self.lastNoiseID = self.groupData.noiseID
+
         self.preciseFacingVect = vect()
         self.movementPositions = [pos]
         self.speed = 200
@@ -199,7 +242,7 @@ class Enemy(Character):
             return True
         if self.distanceToPlayer > 550:
             return False
-        if self.distanceToPlayer > 130 and not self.alerted:
+        if self.distanceToPlayer > 130 and self.state is not State.ATTACK:
             if self.facingVect.dot(self.relPlayerVect.normalize()) <= self.COS_VIEW:
                 return False
         return self.hasLineOfSight()
@@ -243,11 +286,11 @@ class Enemy(Character):
                 self.strafeTimer = uniform(0.8, 1.6)
             self.direction = vect(-self.relPlayerVect.y, self.relPlayerVect.x).normalize() * self.strafeDir
 
-        # self.gun.fire(self.groupData)
+        self.gun.fire(self.groupData)
 
-    def moveTo(self, target):
+    def moveTo(self, target, stopDistance=8):
         targetDir = vect(target) - self.posVect
-        if targetDir.length() <= max(8, self.speed * self.dt):
+        if targetDir.length() <= max(stopDistance, self.speed * self.dt):
             self.direction = vect()
             return True
         self.direction = targetDir.normalize()
@@ -259,28 +302,58 @@ class Enemy(Character):
             if self.waitTimer > 0:
                 self.waitTimer -= self.dt
                 self.direction = vect()
-                #
+
             elif self.moveTo(self.movementPositions[self.positionIndex]):
                 self.positionIndex = (self.positionIndex + 1) % len(self.movementPositions)
                 self.waitTimer = 1.0
         elif self.moveTo(self.movementPositions[0]):
             pass
 
+    def investigate(self, pos, lookTime):
+        self.lastKnownPos = vect(pos)
+        self.investigateTimer = lookTime
+        self.state = State.INVESTIGATE
 
+    def investigating(self):
+        self.gun.rotateToTarget(vect(self.onScreenPos.center) + self.facingVect * 100)
+        if self.lastKnownPos is not None and not self.moveTo(self.lastKnownPos, 30):
+            return
+        self.investigateTimer -= self.dt
+        if self.investigateTimer <= 0:
+            self.lastKnownPos = None
+            self.state = State.PATROL
+
+    def investigationPoints(self):
+        if self.lastHealth > self.health and self.state is not State.ATTACK:
+            self.investigate(self.playerVect.copy(), 3)
+        self.lastHealth = self.health
+
+        noiseID = self.groupData.noiseID
+        if noiseID != self.lastNoiseID:
+            self.lastNoiseID = noiseID
+            if self.state is not State.ATTACK:
+                if (self.groupData.noisePos - self.posVect).length_squared() < 490000:
+                    self.investigate(self.groupData.noisePos, 2.5)
 
     def input(self):
         self.preciseFacingVect = vect()
-
         self.updatePlayerVariables()
-        if self.canSeePlayer():
-            if not self.alerted:
-                self.alerted = True
-        else:
-            self.alerted = False
-            self.patrol()
+        self.investigationPoints()
 
-        if self.alerted:
+        if self.canSeePlayer():
+            if self.state is not State.ATTACK:
+                self.state = State.ATTACK
+            self.lastKnownPos = self.playerVect.copy()
+
+        elif self.state is State.ATTACK:
+            self.investigate(self.lastKnownPos, 4)
+
+        if self.state is State.ATTACK:
             self.attack()
+        elif self.state is State.INVESTIGATE:
+            self.investigating()
+        else:
+            self.patrol()
 
     def updatePlayerVariables(self):
         self.posVect = vect(self.rect.center)
@@ -292,36 +365,11 @@ class Enemy(Character):
         self.movementPositions.append(pos)
 
     def updateFacing(self):
-        self.faceTowards(self.preciseFacingVect if self.alerted else self.direction)
+        self.faceTowards(self.preciseFacingVect if self.preciseFacingVect else self.direction)
 
     def startDeath(self):
-        self.dying = True
         self.healthBar.kill()
-        self.gun.kill()
-        self.remove(self.groupData.characterGroup, self.groupData.unseeables)
-        self.deathFrames = self.deathImages[self.facing]
-        self.direction = vect()
-        self.alerted = False
-        self.animationCount = 0
-        self.ySort = self.rect.centery - 100000
-
-    def deathAnimation(self, dt):
-        last = len(self.deathFrames) - 1
-        self.animationCount = min(self.animationCount + 6 * dt, last)
-        self.image = self.deathFrames[int(self.animationCount)]
-        if int(self.animationCount) >= 2:
-            self.dead = True
-
-    def update(self, dt):
-        if self.dead:
-            return
-        if self.dying:
-            self.deathAnimation(dt)
-            return
-        if not self.health:
-            self.startDeath()
-            return
-        super().update(dt)
+        super().startDeath()
 
 
 class Player(Character):
@@ -369,8 +417,16 @@ class Player(Character):
             #     self.audioMixer.playSound('footsteps')
         self.direction = inputDir
 
+    def deathAnimation(self, dt):
+        last = len(self.deathFrames) - 1
+        self.animationCount = min(self.animationCount + 6 * dt, last)
+        self.image = self.deathFrames[int(self.animationCount)]
+        if int(self.animationCount) >= 2:
+            self.dead = True
+
     def update(self, dt):
+        if self.dead:
+            self.groupData.gameState.gameOverTextDisplay = True
         if not self.health:
             self.groupData.gameState.gameOver = True
-            return
         super().update(dt)

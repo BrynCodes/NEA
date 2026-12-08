@@ -31,9 +31,11 @@ class Group(py.sprite.Group):
         for specialObject in self.specialGroup:
             specialObject.update(*args, **kwargs)
 
-    def cDraw(self, win, target, dt,update = True):
+    def cDraw(self, win, target, dt, update=True):
         if update:
             self.update(dt)
+        else:
+            target.update(dt)
         self.camera(target)
         for bg in self.bg:
             win.blit(bg.image, bg.rect.topleft - self.offset)
@@ -125,6 +127,7 @@ class Gun(py.sprite.Sprite):
         self.bulletFrames = [py.image.load(imagePath / 'Bullet' / f'Bullet_{i}.png').convert_alpha() for i in range(4)]
         self.reloadChannel = py.mixer.Channel(0)
         self.reloadSound = py.mixer.Sound(ASSETSPATH / 'SFX' / 'reload.wav')
+        self.gunShotSound = py.mixer.Sound(ASSETSPATH / 'SFX' / 'gunshot.wav')
         self.reloadSound.set_volume(0.2)
 
         self.ySort = 10000
@@ -158,7 +161,12 @@ class Gun(py.sprite.Sprite):
             return
         if self.fireTimer > 0:
             return
+        self.gunShotSound.play()
         self.fireTimer = self.fireDelay
+        if self.character is groupData.player:
+            groupData.noisePos = vect(self.character.rect.center)
+            groupData.noiseID += 1
+
         tempVect = vect()
         tempVect.from_polar((76, self.angle))
         Bullet(groupData, self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,

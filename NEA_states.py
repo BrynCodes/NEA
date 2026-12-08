@@ -1,3 +1,4 @@
+from pygame.constants import SRCALPHA
 from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
 from NEA_Characters import Player, Enemy, GroupData
@@ -47,6 +48,8 @@ class StateManager:
 class GameState:
 
     def __init__(self):
+        self.gameOverOpacity = 0
+        self.gameOverTextDisplay = False
         self.gameOver = False
         self.allSprites = Group()
         self.walls = py.sprite.Group()
@@ -56,6 +59,7 @@ class GameState:
         self.player = Player(self.groupData)
         self.hud = HUD(self.player)
 
+        self.gameOverBG = py.Surface(SCREENSIZE, SRCALPHA)
         self.gameOverText = GAMEOVERFONT.render('GAME OVER',False,'red')
         self.gameOverTextRect = self.gameOverText.get_frect(center = CENTER)
 
@@ -107,5 +111,8 @@ class GameState:
     def update(self, win, dt):
         self.allSprites.cDraw(win, self.player, dt,not self.gameOver)
         self.hud.update(dt, win)
-        if self.gameOver:
-            win.blit(self.gameOverText,self.gameOverTextRect)
+        if self.gameOverTextDisplay:
+            self.gameOverOpacity += dt * 500
+            self.gameOverBG.fill((0, 0, 0, min(255, self.gameOverOpacity)))
+            self.gameOverBG.blit(self.gameOverText, self.gameOverTextRect)
+            win.blit(self.gameOverBG, (0, 0))

@@ -1,4 +1,4 @@
-from math import pi, sin
+from math import pi, sin, cos
 
 from pygame import Vector2 as vect
 
