@@ -1,6 +1,6 @@
 from functools import lru_cache
 from os import listdir
-from random import randint
+from random import randint, choice, uniform
 
 from pygame import Vector2 as vect
 from pygame.constants import *
@@ -33,7 +33,7 @@ def loadFrames(dirName):
 
 class GroupData:
 
-    def __init__(self, allSprites, walls, seeables, unseeables, characterGroup,gameState):
+    def __init__(self, allSprites, walls, seeables, unseeables, characterGroup, gameState):
         self.allSprites = allSprites
         self.walls = walls
         self.seeables = seeables
@@ -163,62 +163,136 @@ class Character(py.sprite.Sprite):
 
 
 class Enemy(Character):
+    COS_VIEW = cos(radians(80))
 
     def __init__(self, groupData, pos, *, dirName='Enemy', health=100, groups=()):
         super().__init__(groupData, pos, dirName=dirName, health=health, groups=(groupData.unseeables, *groups))
         self.deathFrames = []
-        self.wanderTarget = vect()
-        self.wanderTimer = 1.5
-        self.randomPoint = vect()
+
         self.alerted = False
-        self.playerAngle = None
+
         self.healthBar = HealthBar(self)
         groupData.allSprites.addSpecial(self.healthBar)
-        self.playerVect = vect(CENTER) - self.onScreenPos.center
+        self.gun.fireDelay = 0.5
+
+        self.playerVect = vect()
+        self.relPlayerVect = vect()
+        self.posVect = vect(self.rect.center)
+        self.distanceToPlayer = 0
+
+        self.waitTimer = 0
+        self.positionIndex = 0
+        self.strafeDir = 1
+        self.strafeTimer = 0
+        self.aimJitter = vect()
+        self.jitterTimer = 0
+
+        self.preciseFacingVect = vect()
         self.movementPositions = [pos]
         self.speed = 200
 
         self.dying = False
         self.dead = False
 
+    def canSeePlayer(self):
+        if self.distanceToPlayer == 0:
+            return True
+        if self.distanceToPlayer > 550:
+            return False
+        if self.distanceToPlayer > 130 and not self.alerted:
+            if self.facingVect.dot(self.relPlayerVect.normalize()) <= self.COS_VIEW:
+                return False
+        return self.hasLineOfSight()
+
+    def hasLineOfSight(self):
+        wallCheckRect = py.FRect(min(self.posVect.x, self.playerVect.x), min(self.posVect.y, self.playerVect.y),
+                                 abs(self.relPlayerVect.x),
+                                 abs(self.relPlayerVect.y)).inflate(32, 32)
+        wallsInVision = [wall.hitbox for wall in self.walls if wall.hitbox.colliderect(wallCheckRect)]
+        if not wallsInVision:
+            return True
+        step = self.relPlayerVect.normalize() * 24
+        point = self.posVect.copy()
+        for i in range(int(self.distanceToPlayer // 24)):
+            point += step
+            if any([wall.collidepoint(point) for wall in wallsInVision]):
+                return False
+
+        return True
+
+    def attack(self):
+        self.preciseFacingVect = self.relPlayerVect
+
+        self.jitterTimer -= self.dt
+        if self.jitterTimer <= 0:
+            self.aimJitter = vect(randint(-40, 40),
+                                  randint(-40, 40))
+            self.jitterTimer = 0.5
+        self.gun.rotateToTarget(vect(CENTER) + self.aimJitter)
+
+        if self.distanceToPlayer < 1:
+            self.direction = vect()
+        elif self.distanceToPlayer > 360:
+            self.direction = self.relPlayerVect.normalize()
+        elif self.distanceToPlayer < 220:
+            self.direction = -self.relPlayerVect.normalize()
+        else:
+            self.strafeTimer -= self.dt
+            if self.strafeTimer <= 0:
+                self.strafeDir = choice((-1, 1))
+                self.strafeTimer = uniform(0.8, 1.6)
+            self.direction = vect(-self.relPlayerVect.y, self.relPlayerVect.x).normalize() * self.strafeDir
+
+        # self.gun.fire(self.groupData)
+
+    def moveTo(self, target):
+        targetDir = vect(target) - self.posVect
+        if targetDir.length() <= max(8, self.speed * self.dt):
+            self.direction = vect()
+            return True
+        self.direction = targetDir.normalize()
+        return False
+
+    def patrol(self):
+        self.gun.rotateToTarget(vect(self.onScreenPos.center) + self.facingVect * 100)
+        if len(self.movementPositions) > 1:
+            if self.waitTimer > 0:
+                self.waitTimer -= self.dt
+                self.direction = vect()
+                #
+            elif self.moveTo(self.movementPositions[self.positionIndex]):
+                self.positionIndex = (self.positionIndex + 1) % len(self.movementPositions)
+                self.waitTimer = 1.0
+        elif self.moveTo(self.movementPositions[0]):
+            pass
+
+
+
     def input(self):
-        self.playerVect = vect(CENTER) - self.onScreenPos.center
-        inRange = self.playerVect.magnitude_squared() < 300000
-        inCone = (self.playerVect.length() > 0 and
-                  self.facingVect.dot(self.playerVect.normalize()) > COS_VIEW)
-        if inRange and (inCone or self.alerted or self.health != self.fullHealth):
-            self.alerted = True
-            self.targetPlayer()
+        self.preciseFacingVect = vect()
+
+        self.updatePlayerVariables()
+        if self.canSeePlayer():
+            if not self.alerted:
+                self.alerted = True
         else:
             self.alerted = False
-            self.wanderTarget = vect()
-            self.direction = vect()
+            self.patrol()
 
-    def targetPlayer(self):
-        self.gun.rotateToTarget(CENTER)
-        playerDistance = self.playerVect.magnitude_squared()
-        if playerDistance > 100000:
-            self.wanderTarget = vect()
-            self.direction = self.playerVect.normalize()
-            return
+        if self.alerted:
+            self.attack()
 
-        elif playerDistance < 45000:
-            self.wanderTimer -= self.dt
-            if self.wanderTarget and (self.wanderTarget - self.rect.center).length() <= max(4, self.speed * self.dt):
-                self.wanderTarget = vect()
-            if not self.wanderTarget or self.wanderTimer <= 0:
-                point = vect()
-                point.from_polar((randint(20, 50), randint(0, 360)))
-                self.wanderTarget = self.rect.center + point
-                self.wanderTimer = 1.5
-            self.direction = (self.wanderTarget - self.rect.center).normalize()
-        self.gun.fire(self.groupData)
+    def updatePlayerVariables(self):
+        self.posVect = vect(self.rect.center)
+        self.playerVect = vect(self.groupData.player.rect.center)
+        self.relPlayerVect = self.playerVect - self.posVect
+        self.distanceToPlayer = self.relPlayerVect.length()
 
     def addPos(self, pos):
         self.movementPositions.append(pos)
 
     def updateFacing(self):
-        self.faceTowards(self.playerVect if self.alerted else self.direction)
+        self.faceTowards(self.preciseFacingVect if self.alerted else self.direction)
 
     def startDeath(self):
         self.dying = True
@@ -232,7 +306,8 @@ class Enemy(Character):
         self.ySort = self.rect.centery - 100000
 
     def deathAnimation(self, dt):
-        self.animationCount += 6 * dt
+        last = len(self.deathFrames) - 1
+        self.animationCount = min(self.animationCount + 6 * dt, last)
         self.image = self.deathFrames[int(self.animationCount)]
         if int(self.animationCount) >= 2:
             self.dead = True
@@ -257,6 +332,7 @@ class Player(Character):
         groupData.player = self
         self.lineOfSight = LineOfSight(groupData.seeables, groupData.unseeables)
         self.onScreenPos.center = CENTER
+
         # self.audioMixer = audioMixer
 
     def gunControls(self):

@@ -105,6 +105,8 @@ class Gun(py.sprite.Sprite):
     def __init__(self, character, allSprites, *groups):
         super().__init__(*groups)
 
+        self.fireTimer = 0
+        self.fireDelay = 0.1
         self.recoilOffset = 0
         self.bulletNum = 20
         self.bulletMax = self.bulletNum
@@ -154,6 +156,9 @@ class Gun(py.sprite.Sprite):
         if self.bulletNum == 0:
             self.reload()
             return
+        if self.fireTimer > 0:
+            return
+        self.fireTimer = self.fireDelay
         tempVect = vect()
         tempVect.from_polar((76, self.angle))
         Bullet(groupData, self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
@@ -172,6 +177,8 @@ class Gun(py.sprite.Sprite):
 
     def update(self, dt):
         self.dt = dt
+        if self.fireTimer > 0:
+            self.fireTimer = max(0, self.fireTimer - dt)
         if self.reloading and not self.reloadChannel.get_busy():
             self.reloading = False
             self.bulletNum = self.bulletMax
