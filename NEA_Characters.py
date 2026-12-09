@@ -9,7 +9,7 @@ from pygame.constants import *
 
 from NEA_Constants import *
 from NEA_Sprites import Gun
-from NEA_UI import HealthBar, LineOfSight
+from NEA_UI import HealthBar, LineOfSight, AlertSignal
 
 
 @lru_cache(maxsize=None)
@@ -84,7 +84,6 @@ class Character(py.sprite.Sprite):
         self.dead = False
         self.dying = False
         self.deathFrames = []
-
 
     def getHealth(self, healthType):
         if healthType == 'percent':
@@ -210,7 +209,9 @@ class Enemy(Character):
         self.state = State.PATROL
 
         self.healthBar = HealthBar(self)
-        groupData.allSprites.addSpecial(self.healthBar)
+        self.alertedSignal = AlertSignal(self)
+        groupData.allSprites.addSpecial(self.healthBar, self.alertedSignal)
+
         self.gun.fireDelay = 0.5
 
         self.playerVect = vect()
@@ -218,6 +219,7 @@ class Enemy(Character):
         self.posVect = vect(self.rect.center)
         self.distanceToPlayer = 0
 
+        self.reactionTimer = 0
         self.waitTimer = 0
         self.positionIndex = 0
         self.strafeDir = 1
@@ -236,6 +238,15 @@ class Enemy(Character):
 
         self.dying = False
         self.dead = False
+
+    def getInvestigating(self):
+        return self.state is State.INVESTIGATE
+
+    def getAlerted(self):
+        if self.state is not State.ATTACK:
+            return self.reactionTimer * 255
+        else:
+            return 255
 
     def canSeePlayer(self):
         if self.distanceToPlayer == 0:
@@ -306,8 +317,8 @@ class Enemy(Character):
             elif self.moveTo(self.movementPositions[self.positionIndex]):
                 self.positionIndex = (self.positionIndex + 1) % len(self.movementPositions)
                 self.waitTimer = 1.0
-        elif self.moveTo(self.movementPositions[0]):
-            pass
+        else:
+            self.moveTo(self.movementPositions[0])
 
     def investigate(self, pos, lookTime):
         self.lastKnownPos = vect(pos)
@@ -342,11 +353,15 @@ class Enemy(Character):
 
         if self.canSeePlayer():
             if self.state is not State.ATTACK:
-                self.state = State.ATTACK
+                self.reactionTimer += self.dt
+                if self.reactionTimer >= 0.5:
+                    self.reactionTimer = 0
+                    self.state = State.ATTACK
             self.lastKnownPos = self.playerVect.copy()
 
         elif self.state is State.ATTACK:
             self.investigate(self.lastKnownPos, 4)
+            self.reactionTimer = 0
 
         if self.state is State.ATTACK:
             self.attack()
@@ -369,6 +384,7 @@ class Enemy(Character):
 
     def startDeath(self):
         self.healthBar.kill()
+        self.alertedSignal.kill()
         super().startDeath()
 
 

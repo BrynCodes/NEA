@@ -18,8 +18,8 @@ class Group(py.sprite.Group):
     def addBg(self, group):
         self.bg = group
 
-    def addSpecial(self, sprite):
-        self.specialGroup.add(sprite)
+    def addSpecial(self, *sprite):
+        self.specialGroup.add(*sprite)
 
     def camera(self, target):
         self.offset = vect(target.rect.center) - self.halfScreenSize
@@ -98,7 +98,7 @@ class Bullet(py.sprite.Sprite):
         if py.sprite.spritecollideany(self, self.groupData.walls) or self.offScreen():
             self.kill()
         elif characterHit:
-            characterHit.changeHealth(-25)
+            characterHit.changeHealth(-20)
             self.kill()
 
 
@@ -110,7 +110,7 @@ class Gun(py.sprite.Sprite):
         self.fireTimer = 0
         self.fireDelay = 0.1
         self.recoilOffset = 0
-        self.bulletNum = 20
+        self.bulletNum = 10
         self.bulletMax = self.bulletNum
         self.reloading = False
         imagePath = ASSETSPATH / 'Gun'

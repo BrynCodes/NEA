@@ -112,7 +112,7 @@ class GameState:
         self.allSprites.cDraw(win, self.player, dt,not self.gameOver)
         self.hud.update(dt, win)
         if self.gameOverTextDisplay:
-            self.gameOverOpacity += dt * 500
+            self.gameOverOpacity += dt * 200
             self.gameOverBG.fill((0, 0, 0, min(255, self.gameOverOpacity)))
             self.gameOverBG.blit(self.gameOverText, self.gameOverTextRect)
             win.blit(self.gameOverBG, (0, 0))

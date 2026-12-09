@@ -206,6 +206,46 @@ class LineOfSight:
         win.blit(self.drawSurface, (0, 0))
 
 
+class AlertSignal(py.sprite.Sprite):
+
+    def __init__(self, character, *groups):
+        super().__init__(*groups)
+
+        self.exlamation = py.image.load(FILEPATH / 'exlamation.png').convert_alpha()
+        self.question = py.image.load(FILEPATH / 'question.png').convert_alpha()
+        self.ogImage = self.exlamation.copy()
+        self.image = self.exlamation.copy()
+        self.dt = None
+        self.ySort = 1000
+        self.properties = []
+        self.character = character
+        self.rect = self.image.get_frect(center=character.onScreenPos.midtop + vect(-40, -12))
+        self.onScreenPos = self.rect.copy()
+        self.hidden = False
+        self.blank = py.Surface((64, 8), py.SRCALPHA)
+
+    def applyVisibility(self):
+        if self.character.hidden:
+            self.image = self.blank
+        else:
+            self.image = self.ogImage.copy()
+
+    def updateScreenPos(self, offset):
+        self.onScreenPos.center = self.character.onScreenPos.midtop + vect(-40, -12)
+        self.applyVisibility()
+        return self.onScreenPos
+
+    def update(self, dt):
+        self.dt = dt
+
+        if self.character.getInvestigating() and not self.character.getAlerted():
+            self.ogImage = self.question.copy()
+        else:
+            self.ogImage = self.exlamation.copy()
+
+            self.image.set_alpha(self.character.getAlerted())
+
+
 class HealthBar(py.sprite.Sprite):
 
     def __init__(self, character, *groups):
@@ -282,7 +322,6 @@ class HUD:
         win.blit(self.healthOutline, self.healthOutlineRect)
         win.blit(self.portrait, self.portraitRect)
         win.blit(FONT.render(self.player.getAmmo('str'), False, 'White'), (143, 618))
-
         if self.player.gun.reloading:
             self.drawPie(dt, win)
 
