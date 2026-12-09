@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="38" height="27" tilewidth="64" tileheight="64" infinite="0" nextlayerid="7" nextobjectid="85">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="38" height="27" tilewidth="64" tileheight="64" infinite="0" nextlayerid="8" nextobjectid="98">
  <tileset firstgid="1" source="../Tilesets/Test.tsx"/>
+ <tileset firstgid="401" name="Crate" tilewidth="64" tileheight="84" tilecount="1" columns="0">
+  <grid orientation="orthogonal" width="1" height="1"/>
+  <tile id="0">
+   <image source="../crate.png" width="64" height="84"/>
+  </tile>
+ </tileset>
  <layer id="1" name="Background" width="38" height="27">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -94,6 +100,19 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
+ <objectgroup id="7" name="Deco Objects">
+  <object id="87" gid="401" x="651" y="285" width="64" height="84"/>
+  <object id="88" gid="401" x="830" y="473" width="64" height="84"/>
+  <object id="89" gid="401" x="1318" y="412.667" width="64" height="84"/>
+  <object id="90" gid="401" x="1520" y="810" width="64" height="84"/>
+  <object id="91" gid="401" x="1280" y="992" width="64" height="84"/>
+  <object id="92" gid="2147484049" x="805.333" y="889.333" width="64" height="84"/>
+  <object id="93" gid="2147484049" x="400.667" y="1104.67" width="64" height="84"/>
+  <object id="94" gid="2147484049" x="596" y="1479.33" width="64" height="84"/>
+  <object id="95" gid="2147484049" x="1119.52" y="1329.88" width="64" height="84"/>
+  <object id="96" gid="2147484049" x="1489.21" y="1529.88" width="64" height="84"/>
+  <object id="97" gid="2147484049" x="1843.76" y="1329.88" width="64" height="84"/>
+ </objectgroup>
  <objectgroup id="3" name="Collisions" visible="0">
   <object id="1" x="128" y="128" width="2176" height="64">
    <properties>

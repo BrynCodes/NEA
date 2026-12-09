@@ -1,8 +1,9 @@
+import json
 from enum import Enum, auto
 from functools import lru_cache
 from math import radians, cos
 from os import listdir
-from random import randint, choice, uniform
+from random import randint, choice, uniform, choices
 
 from pygame import Vector2 as vect
 from pygame.constants import *
@@ -10,6 +11,9 @@ from pygame.constants import *
 from NEA_Constants import *
 from NEA_Sprites import Gun
 from NEA_UI import HealthBar, LineOfSight, AlertSignal
+
+with open('Data/guns.json', 'r') as gunJson:
+    GUN_DATA = json.load(gunJson)
 
 
 @lru_cache(maxsize=None)
@@ -49,8 +53,9 @@ class GroupData:
 
 class Character(py.sprite.Sprite):
 
-    def __init__(self, groupData, pos, *, dirName='', health=100, groups=()):
+    def __init__(self, groupData, pos, *, dirName='', health=100, groups=(), gun='rand'):
         super().__init__(groupData.allSprites, groupData.characterGroup, *groups)
+
         self.groupData = groupData
         self.facing = 'N'
         self.facingVect = vect(0, -1)
@@ -78,12 +83,23 @@ class Character(py.sprite.Sprite):
         self.hidden = False
         self.speed = 300
 
-        self.gun = Gun(self, groupData.allSprites, *groups)
+        self.gunAuto = False
+        self.gun = Gun(self, self.getGunData(gun), groupData.allSprites, *groups)
         groupData.allSprites.addSpecial(self.gun)
 
         self.dead = False
         self.dying = False
         self.deathFrames = []
+
+    def getGunData(self, gun):
+        if gun == 'rand':
+            gunData = choices(GUN_DATA, weights=[g['chance'] for g in GUN_DATA])[0]
+        else:
+            gunData = [g for g in GUN_DATA if g['name'] == gun][0]
+
+        self.speed = gunData['walkSpeed']
+        self.gunAuto = gunData['auto']
+        return gunData
 
     def getHealth(self, healthType):
         if healthType == 'percent':
@@ -165,6 +181,8 @@ class Character(py.sprite.Sprite):
         self.gun.kill()
         self.remove(self.groupData.characterGroup)
         self.deathFrames = self.deathImages[self.facing]
+        pos = self.onScreenPos.center
+        self.onScreenPos = self.deathFrames[2].get_frect(center=pos)
         self.direction = vect()
         self.animationCount = 0
         self.ySort = self.rect.centery
@@ -212,8 +230,6 @@ class Enemy(Character):
         self.alertedSignal = AlertSignal(self)
         groupData.allSprites.addSpecial(self.healthBar, self.alertedSignal)
 
-        self.gun.fireDelay = 0.5
-
         self.playerVect = vect()
         self.relPlayerVect = vect()
         self.posVect = vect(self.rect.center)
@@ -234,7 +250,8 @@ class Enemy(Character):
 
         self.preciseFacingVect = vect()
         self.movementPositions = [pos]
-        self.speed = 200
+        self.speed -= 100
+        self.gun.fireDelay += 0.1
 
         self.dying = False
         self.dead = False
@@ -327,12 +344,12 @@ class Enemy(Character):
 
     def investigating(self):
         self.gun.rotateToTarget(vect(self.onScreenPos.center) + self.facingVect * 100)
-        if self.lastKnownPos is not None and not self.moveTo(self.lastKnownPos, 30):
-            return
         self.investigateTimer -= self.dt
         if self.investigateTimer <= 0:
             self.lastKnownPos = None
             self.state = State.PATROL
+        if self.lastKnownPos is not None and not self.moveTo(self.lastKnownPos, 30):
+            return
 
     def investigationPoints(self):
         if self.lastHealth > self.health and self.state is not State.ATTACK:
@@ -400,8 +417,9 @@ class Player(Character):
         # self.audioMixer = audioMixer
 
     def gunControls(self):
+        buttonPress = py.mouse.get_pressed() if self.gunAuto else py.mouse.get_just_pressed()
         self.gun.rotateToTarget(py.mouse.get_pos())
-        if py.mouse.get_just_pressed()[0]:
+        if buttonPress[0]:
             self.gun.fire(self.groupData)
         if py.key.get_just_pressed()[K_r]:
             self.gun.reload()

@@ -3,7 +3,7 @@ from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
 from NEA_Characters import Player, Enemy, GroupData
 from NEA_Constants import *
-from NEA_Sprites import Group, Tile
+from NEA_Sprites import Group, Tile, CollisionTile
 from NEA_UI import HUD
 
 GAMEOVERFONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 100)
@@ -83,17 +83,26 @@ class GameState:
                     Tile((x * 64, y * 64), surface, *groups)
 
             elif isinstance(layer, TiledObjectGroup):
+                prop = None
                 match layer.name:
                     case 'Enemy Locations':
                         self.renderEnemies(layer)
                         break
                     case 'LineOfSight':
-                        target = self.seeables
+                        target = [self.seeables]
+                    case 'Deco Objects':
+                        target = [self.walls, self.unseeables]
+                        prop = 'Visible'
                     case _:
-                        target = self.walls
+                        target = [self.walls]
 
                 for obj in layer:
-                    Tile((obj.x, obj.y), py.Surface((obj.width, obj.height)), target,
+                    if prop == 'Visible':
+                        x = round(obj.x)
+                        y = round(obj.y)
+                        CollisionTile((x, y), obj.image.convert_alpha(), *target)
+                    else:
+                        Tile((obj.x, obj.y), py.Surface((obj.width, obj.height)), *target,
                          properties='Invisible')
 
         self.allSprites.addBg(bgGroup)

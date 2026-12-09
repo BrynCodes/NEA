@@ -57,7 +57,7 @@ class Group(py.sprite.Group):
 
 class Bullet(py.sprite.Sprite):
 
-    def __init__(self, groupData, direction, pos, angle, dt, frames, *groups):
+    def __init__(self, groupData, direction, pos, angle, dmg, dt, frames, *groups):
         super().__init__(*groups)
 
         self.dt = dt
@@ -72,6 +72,7 @@ class Bullet(py.sprite.Sprite):
         self.groupData = groupData
         self.hidden = False
         self.animationCount = 0
+        self.dmg = dmg
 
     def updateScreenPos(self, offset):
         speed = 2000
@@ -98,41 +99,50 @@ class Bullet(py.sprite.Sprite):
         if py.sprite.spritecollideany(self, self.groupData.walls) or self.offScreen():
             self.kill()
         elif characterHit:
-            characterHit.changeHealth(-20)
+            characterHit.changeHealth(-self.dmg)
             self.kill()
 
 
 class Gun(py.sprite.Sprite):
 
-    def __init__(self, character, allSprites, *groups):
+    def __init__(self, character, gunData, allSprites, *groups):
         super().__init__(*groups)
 
-        self.fireTimer = 0
-        self.fireDelay = 0.1
-        self.recoilOffset = 0
-        self.bulletNum = 10
-        self.bulletMax = self.bulletNum
-        self.reloading = False
-        imagePath = ASSETSPATH / 'Gun'
-        self.angle = 0
-        self.allSprites = allSprites
         self.character = character
+        self.allSprites = allSprites
         self.dt = None
-        self.image = py.image.load(imagePath / 'M16.png').convert_alpha()
-        self.unrotatedImage = self.image.copy()
-        self.ogImage = self.image.copy()
+
+        self.bulletMax = gunData['bullets']
+        self.fireDelay = gunData['fireDelay']
+        self.dmg = gunData['damage']
+        imageName = gunData['filename']
+
+        self.bulletNum = self.bulletMax
+        self.reloading = False
+        self.fireTimer = 0
+        self.recoilOffset = 0
+
+        imagePath = ASSETSPATH / 'Gun'
+        sfxPath = ASSETSPATH / 'SFX'
+
+        self.unrotatedImage = py.image.load(imagePath / imageName).convert_alpha()
+        self.image = self.unrotatedImage.copy()
+        self.ogImage = self.unrotatedImage.copy()
+        self.bulletFrames = [py.image.load(imagePath / 'Bullet' / f'Bullet_{i}.png').convert_alpha() for i in
+                             range(4)]
+
+        self.reloadChannel = py.mixer.Channel(0)
+        self.reloadSound = py.mixer.Sound(sfxPath / 'reload.wav')
+        self.reloadSound.set_volume(0.2)
+        self.gunShotSound = py.mixer.Sound(sfxPath / 'gunshot.wav')
+
+        self.angle = 0
+        self.direction = vect(60, 0)
         self.pos = self.character.onScreenPos.center + vect(60, 0)
         self.rect = self.image.get_frect(center=self.pos)
         self.onScreenPos = self.image.get_frect(center=self.pos)
-        self.bulletFrames = [py.image.load(imagePath / 'Bullet' / f'Bullet_{i}.png').convert_alpha() for i in range(4)]
-        self.reloadChannel = py.mixer.Channel(0)
-        self.reloadSound = py.mixer.Sound(ASSETSPATH / 'SFX' / 'reload.wav')
-        self.gunShotSound = py.mixer.Sound(ASSETSPATH / 'SFX' / 'gunshot.wav')
-        self.reloadSound.set_volume(0.2)
-
         self.ySort = 10000
         self.properties = []
-        self.direction = vect(60, 0)
 
     def updateScreenPos(self, offset):
         kick = -self.direction.normalize() * self.recoilOffset
@@ -169,7 +179,8 @@ class Gun(py.sprite.Sprite):
 
         tempVect = vect()
         tempVect.from_polar((76, self.angle))
-        Bullet(groupData, self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dt,
+        Bullet(groupData, self.direction.normalize(), tempVect + self.character.rect.center, self.angle, self.dmg,
+               self.dt,
                self.bulletFrames, self.allSprites)
         self.recoil()
         self.bulletNum -= 1
@@ -219,7 +230,6 @@ class CollisionTile(Tile):
 
     def __init__(self, pos, image, *groups, **extra):
         super().__init__(pos, image, *groups, **extra)
-        xhitBox = extra.setdefault('xHitBox', 0)
-        yhitBox = extra.setdefault('yHitBox', 0)
-
-        self.hitbox = self.rect
+        xhitBox = extra.setdefault('xHitBox', 0.05)
+        yhitBox = extra.setdefault('yHitBox', 0.5)
+        self.hitbox = self.rect.inflate(self.rect.width * -xhitBox, self.rect.height * -yhitBox)
