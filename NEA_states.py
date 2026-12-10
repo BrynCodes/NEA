@@ -1,12 +1,13 @@
 from pygame.constants import SRCALPHA
 from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
-from NEA_Characters import Player, Enemy, GroupData
+from NEA_Characters import Player, Enemy, GroupData, loadFrames
 from NEA_Constants import *
 from NEA_Sprites import Group, Tile, CollisionTile
 from NEA_UI import HUD
 
 GAMEOVERFONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 100)
+
 
 class State:
 
@@ -45,6 +46,47 @@ class StateManager:
         self.states = states
 
 
+class PlayerInfo(py.sprite.Sprite):
+    def __init__(self, *groups):
+        super().__init__(*groups)
+        self.image = py.Surface((320, 592))
+        self.rect = self.image.get_rect(topleft=(16, 64))
+        self.image.fill((61, 61, 61))
+
+        self.animationCount = 0
+        self.characterImages = loadFrames('Player')[0]['S']
+        self.characterImages = [py.transform.scale_by(image, 5 / 3) for image in self.characterImages.copy()]
+        self.characterImage = self.characterImages[self.animationCount]
+        self.characterImageRect = self.characterImage.get_rect(center=(160, 160))
+        self.dt = None
+        self.cashText = FONT.render('CASH: $$$',False,'#D4AF37')
+        self.cashTextRect = self.cashText.get_rect(midtop = (160,320))
+
+    def animatePlayer(self):
+        self.animationCount = (self.animationCount + 3 * self.dt) % 2
+        self.characterImage = self.characterImages[int(self.animationCount)]
+
+    def update(self, dt):
+        self.dt = dt
+        self.animatePlayer()
+        py.draw.rect(self.image, (45, 45, 45), py.Rect(16, 16, 288, 288), border_radius=30)
+        self.image.blit(self.characterImage, self.characterImageRect)
+        self.image.blit(self.cashText,self.cashTextRect)
+
+
+class Shop:
+
+    def __init__(self):
+        self.allSprites = py.sprite.Group()
+        PlayerInfo(self.allSprites)
+
+    def update(self, win, dt):
+        win.fill((50, 50, 50))
+
+        self.allSprites.update(dt)
+        self.allSprites.draw(win)
+
+
 class GameState:
 
     def __init__(self):
@@ -55,13 +97,13 @@ class GameState:
         self.walls = py.sprite.Group()
         self.seeables = py.sprite.Group()
         self.unseeables = py.sprite.Group()
-        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group(),self)
+        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group(), self)
         self.player = Player(self.groupData)
         self.hud = HUD(self.player)
 
         self.gameOverBG = py.Surface(SCREENSIZE, SRCALPHA)
-        self.gameOverText = GAMEOVERFONT.render('GAME OVER',False,'red')
-        self.gameOverTextRect = self.gameOverText.get_frect(center = CENTER)
+        self.gameOverText = GAMEOVERFONT.render('GAME OVER', False, 'red')
+        self.gameOverTextRect = self.gameOverText.get_frect(center=CENTER)
 
         self.tileMapSetup()
 
@@ -103,7 +145,7 @@ class GameState:
                         CollisionTile((x, y), obj.image.convert_alpha(), *target)
                     else:
                         Tile((obj.x, obj.y), py.Surface((obj.width, obj.height)), *target,
-                         properties='Invisible')
+                             properties='Invisible')
 
         self.allSprites.addBg(bgGroup)
         self.allSprites.add(tiles, self.walls, self.seeables)
@@ -116,9 +158,9 @@ class GameState:
             else:
                 enemies[point.properties['ID']] = Enemy(self.groupData, (point.x, point.y))
 
-
     def update(self, win, dt):
-        self.allSprites.cDraw(win, self.player, dt,not self.gameOver)
+        win.fill((26, 26, 26))
+        self.allSprites.cDraw(win, self.player, dt, not self.gameOver)
         self.hud.update(dt, win)
         if self.gameOverTextDisplay:
             self.gameOverOpacity += dt * 200

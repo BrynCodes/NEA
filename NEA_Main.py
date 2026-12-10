@@ -1,5 +1,5 @@
 from NEA_Constants import *
-from NEA_states import GameState, StateManager
+from NEA_states import GameState, StateManager, Shop
 
 
 class Game:
@@ -13,14 +13,14 @@ class Game:
         self.clock = py.time.Clock()
         self.running = True
         gameState = GameState()
-        self.stateManager = StateManager('Game')
-        states = {'Game': gameState}
+        shopState = Shop()
+        self.stateManager = StateManager('Shop')
+        states = {'Game': gameState, 'Shop':shopState}
         self.stateManager.setAllStates(states)
 
     def run(self):
         while self.running:
             dt = min(self.clock.tick(120) / 1000, 1 / 30)
-            self.gameWindow.fill((26, 26, 26))
             for event in py.event.get():
                 if event.type == py.QUIT:
                     self.running = False
