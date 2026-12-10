@@ -1,3 +1,4 @@
+from NEA_Characters import PlayerData
 from NEA_Constants import *
 from NEA_states import GameState, StateManager, Shop
 
@@ -12,10 +13,13 @@ class Game:
         self.gameWindow = py.display.set_mode(SCREENSIZE)
         self.clock = py.time.Clock()
         self.running = True
-        gameState = GameState()
-        shopState = Shop()
-        self.stateManager = StateManager('Shop')
-        states = {'Game': gameState, 'Shop':shopState}
+
+        playerData = PlayerData(30, 'P90', 'Health Spray', [], [])
+        gameState = GameState(playerData)
+        shopState = Shop(playerData)
+
+        self.stateManager = StateManager('Game')
+        states = {'Game': gameState, 'Shop': shopState}
         self.stateManager.setAllStates(states)
 
     def run(self):
