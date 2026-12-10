@@ -1,11 +1,11 @@
-from pygame.constants import SRCALPHA
+from pygame.constants import SRCALPHA, SYSTEM_CURSOR_ARROW
 from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
 from NEA_Characters import Player, GroupData
 from NEA_Constants import *
 from NEA_Enemies import Enemy
-from NEA_Sprites import Group, Tile, CollisionTile
 from NEA_HUD import HUD, PlayerInfoBox
+from NEA_Sprites import Group, Tile, CollisionTile
 
 GAMEOVERFONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 100)
 
@@ -49,7 +49,9 @@ class StateManager:
 
 class Shop:
 
-    def __init__(self,playerData):
+    def __init__(self, playerData):
+        py.mouse.set_cursor(SYSTEM_CURSOR_ARROW)
+
         self.allSprites = py.sprite.Group()
 
         PlayerInfoBox(playerData, self.allSprites)
@@ -63,7 +65,8 @@ class Shop:
 
 class GameState:
 
-    def __init__(self,playerData):
+    def __init__(self, playerData):
+
         self.gameOverOpacity = 0
         self.gameOverTextDisplay = False
         self.gameOver = False
@@ -72,7 +75,7 @@ class GameState:
         self.seeables = py.sprite.Group()
         self.unseeables = py.sprite.Group()
         self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group(), self)
-        self.player = Player(self.groupData,playerData)
+        self.player = Player(self.groupData, playerData)
         self.hud = HUD(self.player)
 
         self.gameOverBG = py.Surface(SCREENSIZE, SRCALPHA)

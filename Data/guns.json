@@ -62,7 +62,7 @@
   {
     "name": "Sniper Rifle",
     "filename": "SniperRifle.png",
-    "damage": 100,
+    "damage": 90,
     "bullets": 3,
     "fireDelay": 1.2,
     "auto": false,

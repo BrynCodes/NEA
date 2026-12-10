@@ -219,10 +219,10 @@ class PlayerData:
 class Player(Character):
 
     def __init__(self, groupData, playerData: PlayerData, pos=(315, 315)):
-        super().__init__(groupData, pos, dirName='Player', gun='Desert Eagle')
+        super().__init__(groupData, pos, dirName='Player', gun='Desert Eagle', health=150)
 
         groupData.player = self
-        self.lineOfSight = LineOfSight(groupData.seeables, groupData.unseeables)
+        self.lineOfSight = LineOfSight(groupData)
         self.onScreenPos.center = CENTER
 
         # self.audioMixer = audioMixer

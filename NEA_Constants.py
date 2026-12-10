@@ -1,5 +1,5 @@
-from pathlib import Path
 from json import load
+from pathlib import Path
 
 import pygame as py
 
@@ -12,3 +12,5 @@ FONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 50)
 
 with open('Data/guns.json', 'r') as gunJson:
     GUN_DATA = load(gunJson)
+
+ITEM_DATA = [{'name': 'Healing Spray'}]

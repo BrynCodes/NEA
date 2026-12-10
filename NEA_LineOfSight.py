@@ -5,9 +5,10 @@ from NEA_Constants import *
 
 class LineOfSight:
 
-    def __init__(self, seeables, unseeables):
-        self.seeables = seeables
-        self.unseeables = unseeables
+    def __init__(self, groupData):
+        self.seeables = groupData.seeables
+        self.unseeables = groupData.unseeables
+        self.walls = groupData.walls
         self.drawSurface = py.Surface((1280, 720), py.SRCALPHA)
 
     @staticmethod
@@ -191,6 +192,7 @@ class LineOfSight:
     def update(self, win):
         self.drawSurface.fill(py.Color('#00000000'))
 
+
         lines = []
         for wall in self.seeables:
             corners = self.cornerCheckOrder(wall)
@@ -198,5 +200,8 @@ class LineOfSight:
             lines.append(self.wallShadowCast(wall, corners))
 
         self.blockUnseeables(lines)
+
+        for solid in self.walls:
+            py.draw.rect(self.drawSurface, (0, 0, 0, 0), solid.onScreenPos)  # TEST
 
         win.blit(self.drawSurface, (0, 0))

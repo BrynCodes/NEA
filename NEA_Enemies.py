@@ -2,9 +2,8 @@ from enum import Enum, auto
 from math import radians, cos
 from random import randint, choice, uniform
 
-from NEA_Constants import *
 from NEA_Characters import Character
-
+from NEA_Constants import *
 
 FILEPATH = ASSETSPATH / 'HUD'
 
@@ -95,8 +94,8 @@ class Enemy(Character):
 
         self.jitterTimer -= self.dt
         if self.jitterTimer <= 0:
-            self.aimJitter = vect(randint(-40, 40),
-                                  randint(-40, 40))
+            self.aimJitter = vect(randint(-60, 60),
+                                  randint(-60, 60))
             self.jitterTimer = 0.5
         self.gun.rotateToTarget(vect(CENTER) + self.aimJitter)
 

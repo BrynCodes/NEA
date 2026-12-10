@@ -1,3 +1,5 @@
+from pygame import SYSTEM_CURSOR_CROSSHAIR
+
 from NEA_Characters import PlayerData
 from NEA_Constants import *
 from NEA_states import GameState, StateManager, Shop
@@ -10,6 +12,7 @@ class Game:
         py.init()
         py.mixer.set_reserved(1)
 
+
         self.gameWindow = py.display.set_mode(SCREENSIZE)
         self.clock = py.time.Clock()
         self.running = True
@@ -21,6 +24,8 @@ class Game:
         self.stateManager = StateManager('Game')
         states = {'Game': gameState, 'Shop': shopState}
         self.stateManager.setAllStates(states)
+        py.mouse.set_cursor(SYSTEM_CURSOR_CROSSHAIR)
+
 
     def run(self):
         while self.running:
