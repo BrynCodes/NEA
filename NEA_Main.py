@@ -17,11 +17,11 @@ class Game:
         self.clock = py.time.Clock()
         self.running = True
 
-        playerData = PlayerData(30, 'P90', 'Health Spray', [], [])
+        playerData = PlayerData(30, 'Sniper Rifle', 'Healing Spray', [], [])
         gameState = GameState(playerData)
         shopState = Shop(playerData)
 
-        self.stateManager = StateManager('Game')
+        self.stateManager = StateManager('Shop')
         states = {'Game': gameState, 'Shop': shopState}
         self.stateManager.setAllStates(states)
         py.mouse.set_cursor(SYSTEM_CURSOR_CROSSHAIR)

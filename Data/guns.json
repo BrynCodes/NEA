@@ -2,12 +2,12 @@
   {
     "name": "M16",
     "filename": "M16.png",
-    "damage": 25,
+    "damage": 20,
     "bullets": 15,
     "fireDelay": 0.15,
     "auto": false,
     "chance": 0.15,
-    "walkSpeed": 200
+    "walkSpeed": 245
   },
   {
     "name": "SMG",

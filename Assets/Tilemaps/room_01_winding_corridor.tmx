@@ -239,7 +239,7 @@
     <property name="Seeable" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="25" x="152" y="512" width="1792" height="64">
+  <object id="25" x="152" y="512" width="1792" height="1">
    <properties>
     <property name="Seeable" type="bool" value="false"/>
    </properties>

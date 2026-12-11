@@ -14,3 +14,4 @@ with open('Data/guns.json', 'r') as gunJson:
     GUN_DATA = load(gunJson)
 
 ITEM_DATA = [{'name': 'Healing Spray'}]
+

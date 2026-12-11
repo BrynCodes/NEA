@@ -6,6 +6,7 @@ from pygame.constants import SRCALPHA
 
 from NEA_Characters import loadFrames, PlayerData
 from NEA_Constants import *
+from NEA_Sprites import Gun
 
 FILEPATH = ASSETSPATH / 'HUD'
 
@@ -15,27 +16,65 @@ class ItemBox(py.sprite.Sprite):
     def __init__(self, itemType: Literal['gun', 'item'], item, pos, *groups):
         super().__init__(*groups)
 
-        self.image = py.Surface((96, 96), SRCALPHA)
+        self.image = py.Surface((80, 80), SRCALPHA)
         self.rect = self.image.get_rect(center=pos)
 
+        self.itemImageRect = None
+        self.itemImage = None
+        self.loadItem(item, itemType)
+
+        self.dt = None
+
+    def loadItem(self, item, itemType):
         imagePath = ASSETSPATH / 'Gun'
 
+        data = GUN_DATA if itemType == 'gun' else ITEM_DATA
+        itemData = [g for g in data if g['name'] == item]
+        itemData = itemData[0] if itemData else None
+        if itemData is None:
+            raise Exception(f'{item} is not An Item')
         if itemType == 'gun':
-            itemData = [g for g in GUN_DATA if g['name'] == item][0]
+
             self.itemImage = py.image.load(imagePath / itemData['filename']).convert_alpha()
             self.itemImage = py.transform.rotate(self.itemImage, 22.5)
             self.itemImage = py.transform.flip(self.itemImage, True, False)
-            self.itemImageRect = self.itemImage.get_frect(center=(48, 48))
         else:
-            itemData = [g for g in ITEM_DATA if g['name'] == item][0]
+            self.itemImage = py.Surface((32, 32))
 
-        self.dt = None
+        self.itemImageRect = self.itemImage.get_frect(center=(40, 40))
 
     def update(self, dt):
         self.dt = dt
 
-        py.draw.rect(self.image, (41, 41, 41), py.Rect(0, 0, 96, 96), border_radius=22)
+        py.draw.rect(self.image, (41, 41, 41), py.Rect(0, 0, 80, 80), border_radius=8)
         self.image.blit(self.itemImage, self.itemImageRect)
+
+
+class PlayerBox:
+
+    def __init__(self, gun):
+        self.dt = None
+
+        self.animationCount = 0
+        self.characterImages = loadFrames('Player')[0]['S']
+        self.characterImages = [py.transform.scale_by(image, 5 / 3) for image in self.characterImages.copy()]
+        self.characterImage = self.characterImages[self.animationCount]
+        self.characterImageRect = self.characterImage.get_rect(center=(160, 160))
+        self.gun = Gun(gun, (160, 160))
+
+    def animatePlayer(self):
+        self.animationCount = (self.animationCount + 3 * self.dt) % 2
+        self.characterImage = self.characterImages[int(self.animationCount)]
+
+    def update(self, surface, dt):
+        self.dt = dt
+        py.draw.rect(surface, (45, 45, 45), py.Rect(16, 16, 288, 288), border_radius=15)
+        self.animatePlayer()
+        self.gun.rotateToTarget(py.mouse.get_pos(), (160, 160))
+        surface.blit()
+        surface.blit(self.characterImage, self.characterImageRect)
+
+        
 
 
 class PlayerInfoBox(py.sprite.Sprite):
@@ -43,35 +82,27 @@ class PlayerInfoBox(py.sprite.Sprite):
         super().__init__(*groups)
 
         self.playerData = playerData
+        self.playerBox = PlayerBox(playerData.equippedGun)
+        self.equippedItems = py.sprite.Group()
+        ItemBox('gun', playerData.equippedGun, (112, 425), self.equippedItems)
+        ItemBox('item', playerData.equippedItem, (208, 425), self.equippedItems)
 
         self.image = py.Surface((320, 592))
         self.rect = self.image.get_rect(topleft=(16, 64))
         self.image.fill((61, 61, 61))
 
-        self.animationCount = 0
-        self.characterImages = loadFrames('Player')[0]['S']
-        self.characterImages = [py.transform.scale_by(image, 5 / 3) for image in self.characterImages.copy()]
-        self.characterImage = self.characterImages[self.animationCount]
-        self.characterImageRect = self.characterImage.get_rect(center=(160, 160))
         self.dt = None
 
-    def animatePlayer(self):
-        self.animationCount = (self.animationCount + 3 * self.dt) % 2
-        self.characterImage = self.characterImages[int(self.animationCount)]
-
     def renderText(self):
-        cashText = FONT.render(f'CASH: {self.playerData.cash}', False, '#D4AF37')
+        cashText = FONT.render(f'CASH: ${self.playerData.cash}', False, '#D4AF37')
         self.image.blit(cashText, cashText.get_rect(midtop=(160, 320)))
 
     def update(self, dt):
         self.dt = dt
-
-        py.draw.rect(self.image, (45, 45, 45), py.Rect(16, 16, 288, 288), border_radius=30)
-
-        self.animatePlayer()
-        self.image.blit(self.characterImage, self.characterImageRect)
-
         self.renderText()
+        self.equippedItems.update(dt)
+        self.equippedItems.draw(self.image)
+        self.playerBox.update(self.image, dt)
 
 
 class HUD:
@@ -83,6 +114,7 @@ class HUD:
         self.reloadAngle = 0
         self.dt = None
         self.player = player
+        playerData = self.player.playerData
 
         self.healthOutline = py.image.load(FILEPATH / 'HealthBarOutline.png').convert_alpha()
         self.healthOutlineRect = self.healthOutline.get_frect(bottomleft=(112, 704))
@@ -94,7 +126,9 @@ class HUD:
         self.cursorRect = self.cursorImg.get_frect()
 
         HUDHealthBar(player, self.sprites)
-        ItemBox('gun', 'Sniper Rifle', (1216, 656), self.sprites)
+
+        ItemBox('gun', playerData.equippedGun, (1120, 656), self.sprites)
+        ItemBox('item', playerData.equippedItem, (1216, 656), self.sprites)
 
     def drawPie(self, dt, win):
         self.reloadAngle += 2 * dt * pi / 1.511

@@ -89,6 +89,7 @@ class LineOfSight:
             if self.onScreen((tile.onScreenPos.topleft, tile.onScreenPos.topright, tile.onScreenPos.bottomleft,
                               tile.onScreenPos.bottomright)):
                 for lines in linePairs:
+
                     s0, s1 = vect(lines[0][0]), vect(lines[1][0])
                     edge = s1 - s0
                     playerSide = edge.cross(vect(CENTER) - s0)
@@ -192,7 +193,6 @@ class LineOfSight:
     def update(self, win):
         self.drawSurface.fill(py.Color('#00000000'))
 
-
         lines = []
         for wall in self.seeables:
             corners = self.cornerCheckOrder(wall)
@@ -201,7 +201,7 @@ class LineOfSight:
 
         self.blockUnseeables(lines)
 
-        for solid in self.walls:
-            py.draw.rect(self.drawSurface, (0, 0, 0, 0), solid.onScreenPos)  # TEST
+        # for solid in self.walls:
+        #     py.draw.rect(self.drawSurface, (0, 0, 0, 0), solid.onScreenPos)  # TEST
 
         win.blit(self.drawSurface, (0, 0))

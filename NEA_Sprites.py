@@ -104,31 +104,57 @@ class Bullet(py.sprite.Sprite):
 
 
 class Gun(py.sprite.Sprite):
+    imagePath = ASSETSPATH / 'Gun'
+
+    def __init__(self, imageName, pos, *groups):
+        super().__init__(*groups)
+
+        self.unrotatedImage = py.image.load(self.imagePath / imageName).convert_alpha()
+        self.image = self.unrotatedImage.copy()
+        self.ogImage = self.unrotatedImage.copy()
+
+        self.angle = 0
+        self.direction = vect(60, 0)
+        self.rect = self.image.get_frect(center=pos)
+
+    def rotateToTarget(self, target, point):
+        self.direction = vect()
+        self.ogImage = self.unrotatedImage.copy()
+        tempVect = vect(target) - vect(point)
+        self.angle = degrees(atan2(tempVect.y, tempVect.x))
+        self.direction.from_polar((60, self.angle))
+
+        if self.angle > 90 or self.angle < -90:
+            self.ogImage = py.transform.flip(self.ogImage, False, True)
+        self.ogImage = py.transform.rotate(self.ogImage, -self.angle)
+        self.image = self.ogImage.copy()
+        self.rect.size = self.ogImage.get_size()
+
+
+class GameGun(Gun):
 
     def __init__(self, character, gunData, allSprites, *groups):
-        super().__init__(*groups)
 
         self.character = character
         self.allSprites = allSprites
         self.dt = None
+        imageName = gunData['filename']
+        pos = self.character.onScreenPos.center + vect(60, 0)
+
+        super().__init__(imageName, pos, *groups)
 
         self.bulletMax = gunData['bullets']
         self.fireDelay = gunData['fireDelay']
         self.dmg = gunData['damage']
-        imageName = gunData['filename']
 
         self.bulletNum = self.bulletMax
         self.reloading = False
         self.fireTimer = 0
         self.recoilOffset = 0
 
-        imagePath = ASSETSPATH / 'Gun'
         sfxPath = ASSETSPATH / 'SFX'
 
-        self.unrotatedImage = py.image.load(imagePath / imageName).convert_alpha()
-        self.image = self.unrotatedImage.copy()
-        self.ogImage = self.unrotatedImage.copy()
-        self.bulletFrames = [py.image.load(imagePath / 'Bullet' / f'Bullet_{i}.png').convert_alpha() for i in
+        self.bulletFrames = [py.image.load(self.imagePath / 'Bullet' / f'Bullet_{i}.png').convert_alpha() for i in
                              range(4)]
 
         self.reloadChannel = py.mixer.Channel(0)
@@ -136,11 +162,7 @@ class Gun(py.sprite.Sprite):
         self.reloadSound.set_volume(0.2)
         self.gunShotSound = py.mixer.Sound(sfxPath / 'gunshot.wav')
 
-        self.angle = 0
-        self.direction = vect(60, 0)
-        self.pos = self.character.onScreenPos.center + vect(60, 0)
-        self.rect = self.image.get_frect(center=self.pos)
-        self.onScreenPos = self.image.get_frect(center=self.pos)
+        self.onScreenPos = self.image.get_frect(center=pos)
         self.ySort = 10000
         self.properties = []
 
@@ -150,17 +172,7 @@ class Gun(py.sprite.Sprite):
         return self.onScreenPos
 
     def rotateToTarget(self, target):
-        self.direction = vect()
-        self.ogImage = self.unrotatedImage.copy()
-        tempVect = vect(target) - vect(self.character.onScreenPos.center)
-        self.angle = degrees(atan2(tempVect.y, tempVect.x))
-        self.direction.from_polar((60, self.angle))
-
-        if self.angle > 90 or self.angle < -90:
-            self.ogImage = py.transform.flip(self.ogImage, False, True)
-        self.ogImage = py.transform.rotate(self.ogImage, -self.angle)
-        self.image = self.ogImage.copy()
-        self.rect.size = self.ogImage.get_size()
+        super().rotateToTarget(target, self.character.onScreenPos.center)
         self.onScreenPos.size = self.ogImage.get_size()
 
     def fire(self, groupData):

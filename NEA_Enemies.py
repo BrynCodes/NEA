@@ -150,7 +150,7 @@ class Enemy(Character):
             return
 
     def investigationPoints(self):
-        if self.lastHealth > self.health and self.state is not State.ATTACK:
+        if (self.lastHealth > self.health or self.reactionTimer > 0) and self.state is not State.ATTACK:
             self.investigate(self.playerVect.copy(), 3)
         self.lastHealth = self.health
 
@@ -176,7 +176,6 @@ class Enemy(Character):
 
         elif self.state is State.ATTACK:
             self.investigate(self.lastKnownPos, 4)
-            self.reactionTimer = 0
 
         if self.state is State.ATTACK:
             self.attack()

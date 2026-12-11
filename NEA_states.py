@@ -110,7 +110,7 @@ class GameState:
                     case 'LineOfSight':
                         target = [self.seeables]
                     case 'Deco Objects':
-                        target = [self.walls, self.unseeables]
+                        target = [self.walls, self.unseeables]  # self.seeables
                         prop = 'Visible'
                     case _:
                         target = [self.walls]
