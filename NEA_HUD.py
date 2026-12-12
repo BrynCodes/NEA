@@ -1,12 +1,12 @@
 from math import pi, sin, cos
 from typing import Literal
 
+import numpy as np
 from pygame import Vector2 as vect
 from pygame.constants import SRCALPHA
 
 from NEA_Characters import loadFrames, PlayerData
 from NEA_Constants import *
-from NEA_Sprites import Gun
 
 FILEPATH = ASSETSPATH / 'HUD'
 
@@ -16,14 +16,24 @@ class ItemBox(py.sprite.Sprite):
     def __init__(self, itemType: Literal['gun', 'item'], item, pos, *groups):
         super().__init__(*groups)
 
+        self.col = None
         self.image = py.Surface((80, 80), SRCALPHA)
         self.rect = self.image.get_rect(center=pos)
 
+        self.col = (41, 41, 41)
+
         self.itemImageRect = None
         self.itemImage = None
-        self.loadItem(item, itemType)
+        if item:
+            self.loadItem(item, itemType)
+            self.item = True
+        else:
+            self.item = False
 
         self.dt = None
+
+    def highlight(self):
+        self.col = (51, 51, 51)
 
     def loadItem(self, item, itemType):
         imagePath = ASSETSPATH / 'Gun'
@@ -46,21 +56,22 @@ class ItemBox(py.sprite.Sprite):
     def update(self, dt):
         self.dt = dt
 
-        py.draw.rect(self.image, (41, 41, 41), py.Rect(0, 0, 80, 80), border_radius=8)
-        self.image.blit(self.itemImage, self.itemImageRect)
+        py.draw.rect(self.image, self.col, py.Rect(0, 0, 80, 80), border_radius=8)
+        if self.item:
+            self.image.blit(self.itemImage, self.itemImageRect)
+        self.col = (41, 41, 41)
 
 
 class PlayerBox:
 
-    def __init__(self, gun):
+    def __init__(self):
         self.dt = None
 
         self.animationCount = 0
         self.characterImages = loadFrames('Player')[0]['S']
-        self.characterImages = [py.transform.scale_by(image, 5 / 3) for image in self.characterImages.copy()]
+        self.characterImages = [py.transform.scale_by(image, 3) for image in self.characterImages.copy()]
         self.characterImage = self.characterImages[self.animationCount]
         self.characterImageRect = self.characterImage.get_rect(center=(160, 160))
-        self.gun = Gun(gun, (160, 160))
 
     def animatePlayer(self):
         self.animationCount = (self.animationCount + 3 * self.dt) % 2
@@ -69,12 +80,33 @@ class PlayerBox:
     def update(self, surface, dt):
         self.dt = dt
         py.draw.rect(surface, (45, 45, 45), py.Rect(16, 16, 288, 288), border_radius=15)
+
         self.animatePlayer()
-        self.gun.rotateToTarget(py.mouse.get_pos(), (160, 160))
-        surface.blit()
         surface.blit(self.characterImage, self.characterImageRect)
 
-        
+
+class InventorySlots(py.sprite.Sprite):
+    def __init__(self, playerData, itemType, pos, *groups):
+        super().__init__(*groups)
+
+        self.playerData = playerData
+
+        self.image = py.Surface((112, 496))
+        self.rect = self.image.get_rect(center=pos)
+        self.image.fill((61, 61, 61))
+
+        self.itemBoxes = py.sprite.Group()
+
+        self.items = np.array([ItemBox(itemType, '', (56, 56 + (96 * i)), self.itemBoxes) for i in range(5)])
+        self.dt = None
+
+    def update(self, dt):
+        self.dt = dt
+        for item in self.items:
+            if item.rect.collidepoint(py.mouse.get_pos()):
+                item.highlight()
+        self.itemBoxes.update(dt)
+        self.itemBoxes.draw(self.image)
 
 
 class PlayerInfoBox(py.sprite.Sprite):
@@ -82,13 +114,13 @@ class PlayerInfoBox(py.sprite.Sprite):
         super().__init__(*groups)
 
         self.playerData = playerData
-        self.playerBox = PlayerBox(playerData.equippedGun)
+        self.playerBox = PlayerBox()
         self.equippedItems = py.sprite.Group()
         ItemBox('gun', playerData.equippedGun, (112, 425), self.equippedItems)
         ItemBox('item', playerData.equippedItem, (208, 425), self.equippedItems)
 
-        self.image = py.Surface((320, 592))
-        self.rect = self.image.get_rect(topleft=(16, 64))
+        self.image = py.Surface((320, 496))
+        self.rect = self.image.get_rect(midleft=(32, CENTER[1]))
         self.image.fill((61, 61, 61))
 
         self.dt = None

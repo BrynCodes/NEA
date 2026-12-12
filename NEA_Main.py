@@ -17,7 +17,7 @@ class Game:
         self.clock = py.time.Clock()
         self.running = True
 
-        playerData = PlayerData(30, 'Sniper Rifle', 'Healing Spray', [], [])
+        playerData = PlayerData(30, 'Revolver', 'Healing Spray', [], [])
         gameState = GameState(playerData)
         shopState = Shop(playerData)
 

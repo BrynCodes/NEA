@@ -8,7 +8,7 @@ from pygame.constants import *
 
 from NEA_Constants import *
 from NEA_LineOfSight import LineOfSight
-from NEA_Sprites import GameGun
+from NEA_Sprites import Gun
 
 
 @lru_cache(maxsize=None)
@@ -79,7 +79,7 @@ class Character(py.sprite.Sprite):
         self.speed = 300
 
         self.gunAuto = False
-        self.gun = GameGun(self, self.getGunData(gun), groupData.allSprites, *groups)
+        self.gun = Gun(self, self.getGunData(gun), groupData.allSprites, *groups)
         groupData.allSprites.addSpecial(self.gun)
 
         self.dead = False
