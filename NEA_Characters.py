@@ -215,6 +215,21 @@ class PlayerData:
     items: list[str]
     guns: list[str]
 
+    def swap(self, itemType, item):
+        equippedItem, items = (self.equippedGun, self.guns) if itemType == 'gun' else (self.equippedItem, self.items)
+        temp = equippedItem
+        equippedItem = item
+        for i in range(len(items)):
+            if items[i] == item:
+                items[i] = temp
+        if itemType == 'gun':
+            self.equippedGun = equippedItem
+            self.guns = items
+        else:
+            self.items = items
+            self.equippedItem = equippedItem
+
+
 
 class Player(Character):
 

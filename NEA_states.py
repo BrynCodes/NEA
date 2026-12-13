@@ -11,7 +11,6 @@ GAMEOVERFONT = py.Font(ASSETSPATH / 'BoldPixels.ttf', 100)
 SHOPFONT = py.Font(ASSETSPATH / 'BoldPixels.ttf', 40)
 
 
-
 class State:
 
     def __init__(self, *states):

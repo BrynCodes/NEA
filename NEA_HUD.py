@@ -1,3 +1,4 @@
+from itertools import zip_longest
 from math import pi, sin, cos
 from typing import Literal
 
@@ -16,6 +17,7 @@ class ItemBox(py.sprite.Sprite):
     def __init__(self, itemType: Literal['gun', 'item'], item, pos, *groups):
         super().__init__(*groups)
 
+        self.item = None
         self.col = None
         self.image = py.Surface((80, 80), SRCALPHA)
         self.rect = self.image.get_rect(center=pos)
@@ -24,16 +26,19 @@ class ItemBox(py.sprite.Sprite):
 
         self.itemImageRect = None
         self.itemImage = None
-        if item:
-            self.loadItem(item, itemType)
-            self.item = True
-        else:
-            self.item = False
+        self.updateItem(item, itemType)
 
         self.dt = None
 
     def highlight(self):
         self.col = (51, 51, 51)
+
+    def updateItem(self, item, itemType):
+        if item:
+            self.loadItem(item, itemType)
+            self.item = True
+        else:
+            self.item = False
 
     def loadItem(self, item, itemType):
         imagePath = ASSETSPATH / 'Gun'
@@ -62,6 +67,42 @@ class ItemBox(py.sprite.Sprite):
         self.col = (41, 41, 41)
 
 
+class InventorySlots(py.sprite.Sprite):
+    def __init__(self, playerData, itemType, pos, *groups):
+        super().__init__(*groups)
+
+        self.playerData = playerData
+        self.itemType = itemType
+
+        self.image = py.Surface((112, 496))
+        self.rect = self.image.get_rect(center=pos)
+        self.image.fill((61, 61, 61))
+
+        self.itemBoxGroup = py.sprite.Group()
+
+        self.itemBoxes = np.array([ItemBox(itemType, '', (56, 56 + (96 * i)), self.itemBoxGroup) for i in range(5)])
+        self.dt = None
+
+    def update(self, dt):
+        self.dt = dt
+
+        if self.itemType == 'item':
+            items = self.playerData.items
+        else:
+            items = self.playerData.guns
+
+        for itemBox, item in zip_longest(self.itemBoxes, items):
+            itemBox.updateItem(item, self.itemType)
+            mousePos = py.mouse.get_pos() - vect(itemBox.rect.topleft) - vect(self.rect.topleft)
+            if 0 <= mousePos[0] <= itemBox.rect.w and 0 <= mousePos[1] <= itemBox.rect.h:
+                itemBox.highlight()
+                if py.mouse.get_just_pressed()[0] and item is not None:
+                    self.playerData.swap(self.itemType, item)
+
+        self.itemBoxGroup.update(dt)
+        self.itemBoxGroup.draw(self.image)
+
+
 class PlayerBox:
 
     def __init__(self):
@@ -85,30 +126,6 @@ class PlayerBox:
         surface.blit(self.characterImage, self.characterImageRect)
 
 
-class InventorySlots(py.sprite.Sprite):
-    def __init__(self, playerData, itemType, pos, *groups):
-        super().__init__(*groups)
-
-        self.playerData = playerData
-
-        self.image = py.Surface((112, 496))
-        self.rect = self.image.get_rect(center=pos)
-        self.image.fill((61, 61, 61))
-
-        self.itemBoxes = py.sprite.Group()
-
-        self.items = np.array([ItemBox(itemType, '', (56, 56 + (96 * i)), self.itemBoxes) for i in range(5)])
-        self.dt = None
-
-    def update(self, dt):
-        self.dt = dt
-        for item in self.items:
-            if item.rect.collidepoint(py.mouse.get_pos()):
-                item.highlight()
-        self.itemBoxes.update(dt)
-        self.itemBoxes.draw(self.image)
-
-
 class PlayerInfoBox(py.sprite.Sprite):
     def __init__(self, playerData: PlayerData, *groups):
         super().__init__(*groups)
@@ -116,8 +133,8 @@ class PlayerInfoBox(py.sprite.Sprite):
         self.playerData = playerData
         self.playerBox = PlayerBox()
         self.equippedItems = py.sprite.Group()
-        ItemBox('gun', playerData.equippedGun, (112, 425), self.equippedItems)
-        ItemBox('item', playerData.equippedItem, (208, 425), self.equippedItems)
+        self.equippedGun = ItemBox('gun', playerData.equippedGun, (112, 425), self.equippedItems)
+        self.equippedItem = ItemBox('item', playerData.equippedItem, (208, 425), self.equippedItems)
 
         self.image = py.Surface((320, 496))
         self.rect = self.image.get_rect(midleft=(32, CENTER[1]))
@@ -132,6 +149,9 @@ class PlayerInfoBox(py.sprite.Sprite):
     def update(self, dt):
         self.dt = dt
         self.renderText()
+        self.equippedItem.updateItem(self.playerData.equippedItem, 'item')
+        self.equippedGun.updateItem(self.playerData.equippedGun, 'gun')
+
         self.equippedItems.update(dt)
         self.equippedItems.draw(self.image)
         self.playerBox.update(self.image, dt)

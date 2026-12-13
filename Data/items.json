@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Health Potion",
+    "filename": "HealthPotion.png",
+    "usable": true
+  },
+  {
+    "name": "Damage Potion",
+    "filename": "DamagePotion.png",
+    "usable": true
+  },
+  {
+    "name": "Protection Potion",
+    "filename": "ProtectionPotion.png",
+    "usable": true
+  },
+  {
+    "name": "Speed Potion",
+    "filename": "SpeedPotion.png",
+    "usable": true
+  },
+  {
+    "name": "Instant Reload",
+    "filename": "InstantReload.png",
+    "usable": true
+  },
+  {
+    "name": "Hollow Point Bullets",
+    "filename": "HollowPoint.png",
+    "usable": false
+  },
+  {
+    "name": "Armoured Plates",
+    "usable": false
+  },
+  {
+    "name": "Durability Enhancer",
+    "usable": false
+  }
+]
