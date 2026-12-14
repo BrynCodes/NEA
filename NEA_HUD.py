@@ -4,7 +4,7 @@ from typing import Literal
 
 import numpy as np
 from pygame import Vector2 as vect
-from pygame.constants import SRCALPHA
+from pygame.constants import SRCALPHA, K_q, K_r
 
 from NEA_Characters import loadFrames, PlayerData
 from NEA_Constants import *
@@ -41,7 +41,7 @@ class ItemBox(py.sprite.Sprite):
             self.item = False
 
     def loadItem(self, item, itemType):
-        imagePath = ASSETSPATH / 'Gun'
+        imagePath = ASSETSPATH / f'{itemType.capitalize()}s'
 
         data = GUN_DATA if itemType == 'gun' else ITEM_DATA
         itemData = [g for g in data if g['name'] == item]
@@ -54,7 +54,7 @@ class ItemBox(py.sprite.Sprite):
             self.itemImage = py.transform.rotate(self.itemImage, 22.5)
             self.itemImage = py.transform.flip(self.itemImage, True, False)
         else:
-            self.itemImage = py.Surface((32, 32))
+            self.itemImage = py.image.load(imagePath / itemData['filename']).convert_alpha()
 
         self.itemImageRect = self.itemImage.get_frect(center=(40, 40))
 
@@ -133,18 +133,21 @@ class PlayerInfoBox(py.sprite.Sprite):
         self.playerData = playerData
         self.playerBox = PlayerBox()
         self.equippedItems = py.sprite.Group()
-        self.equippedGun = ItemBox('gun', playerData.equippedGun, (112, 425), self.equippedItems)
-        self.equippedItem = ItemBox('item', playerData.equippedItem, (208, 425), self.equippedItems)
+        self.equippedGun = ItemBox('gun', playerData.equippedGun, (112, 440), self.equippedItems)
+        self.equippedItem = ItemBox('item', playerData.equippedItem, (208, 440), self.equippedItems)
 
         self.image = py.Surface((320, 496))
         self.rect = self.image.get_rect(midleft=(32, CENTER[1]))
+        print(self.rect.midbottom)
         self.image.fill((61, 61, 61))
 
         self.dt = None
 
     def renderText(self):
         cashText = FONT.render(f'CASH: ${self.playerData.cash}', False, '#D4AF37')
-        self.image.blit(cashText, cashText.get_rect(midtop=(160, 320)))
+        healthText = FONT.render(f'HEALTH: ♥{self.playerData.health}', False, 'White')
+        self.image.blit(healthText, healthText.get_rect(midtop=(160, 310)))
+        self.image.blit(cashText, cashText.get_rect(midbottom=(160, 400)))
 
     def update(self, dt):
         self.dt = dt
@@ -157,16 +160,36 @@ class PlayerInfoBox(py.sprite.Sprite):
         self.playerBox.update(self.image, dt)
 
 
+class TimerCircle:
+
+    def __init__(self, center, time):
+        self.angle = 0
+        self.center = center
+        self.time = time
+
+    def drawPie(self, dt, win):
+        self.angle += 2 * dt * pi / self.time
+        self.angle %= pi * 2
+        points = [self.center]
+        numPoints = max(10, int(self.angle * 30))
+        for i in range(numPoints + 1):
+            polygonAngle = pi / 2 + self.angle * i / numPoints
+            points.append((self.center[0] + 10 * cos(polygonAngle), self.center[1] - 10 * sin(polygonAngle)))
+            if len(points) > 2:
+                py.draw.polygon(win, 'white', points)
+
+
 class HUD:
 
     def __init__(self, player):
 
         self.sprites = py.sprite.Group()
 
-        self.reloadAngle = 0
         self.dt = None
         self.player = player
         playerData = self.player.playerData
+
+        self.reloadTimer = TimerCircle((294, 642), 1.511)
 
         self.healthOutline = py.image.load(FILEPATH / 'HealthBarOutline.png').convert_alpha()
         self.healthOutlineRect = self.healthOutline.get_frect(bottomleft=(112, 704))
@@ -179,19 +202,16 @@ class HUD:
 
         HUDHealthBar(player, self.sprites)
 
+        self.qButton = py.image.load(FILEPATH / 'Q_Button_0.png').convert_alpha()
+        self.qButtonPressed = py.image.load(FILEPATH / 'Q_Button_1.png').convert_alpha()
+        self.qButtonRect = self.qButton.get_rect(midbottom=(1216, 616))
+
+        self.rButton = py.image.load(FILEPATH / 'R_Button_0.png').convert_alpha()
+        self.rButtonPressed = py.image.load(FILEPATH / 'R_Button_1.png').convert_alpha()
+        self.rButtonRect = self.qButton.get_rect(midbottom=(1120, 616))
+
         ItemBox('gun', playerData.equippedGun, (1120, 656), self.sprites)
         ItemBox('item', playerData.equippedItem, (1216, 656), self.sprites)
-
-    def drawPie(self, dt, win):
-        self.reloadAngle += 2 * dt * pi / 1.511
-        self.reloadAngle %= pi * 2
-        points = [(294, 642)]
-        numPoints = max(10, int(self.reloadAngle * 30))
-        for i in range(numPoints + 1):
-            polygonAngle = pi / 2 + self.reloadAngle * i / numPoints
-            points.append((294 + 10 * cos(polygonAngle), 642 - 10 * sin(polygonAngle)))
-            if len(points) > 2:
-                py.draw.polygon(win, 'white', points)
 
     def cursor(self, win):
         self.cursorRect.center = py.mouse.get_pos() - vect(0, 16)
@@ -209,8 +229,19 @@ class HUD:
         win.blit(self.healthOutline, self.healthOutlineRect)
         win.blit(self.portrait, self.portraitRect)
         win.blit(FONT.render(self.player.getAmmo('str'), False, 'White'), (143, 618))
+
+        keys = py.key.get_pressed()
+        if keys[K_q]:
+            win.blit(self.qButtonPressed, self.qButtonRect)
+        else:
+            win.blit(self.qButton, self.qButtonRect)
+        if keys[K_r]:
+            win.blit(self.rButtonPressed, self.rButtonRect)
+        else:
+            win.blit(self.rButton, self.rButtonRect)
+
         if self.player.gun.reloading:
-            self.drawPie(dt, win)
+            self.reloadTimer.drawPie(dt, win)
 
         self.cursor(win)
 

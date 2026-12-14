@@ -210,10 +210,12 @@ class Character(py.sprite.Sprite):
 @dataclass
 class PlayerData:
     cash: int
+    health: int
     equippedGun: str
     equippedItem: str
     items: list[str]
     guns: list[str]
+
 
     def swap(self, itemType, item):
         equippedItem, items = (self.equippedGun, self.guns) if itemType == 'gun' else (self.equippedItem, self.items)
@@ -234,14 +236,31 @@ class PlayerData:
 class Player(Character):
 
     def __init__(self, groupData, playerData: PlayerData, pos=(315, 315)):
-        super().__init__(groupData, pos, dirName='Player', gun=playerData.equippedGun, health=250)
+        super().__init__(groupData, pos, dirName='Player', gun=playerData.equippedGun, health=playerData.health)
 
         groupData.player = self
         self.playerData = playerData
         self.lineOfSight = LineOfSight(groupData)
         self.onScreenPos.center = CENTER
+        self.item = playerData.equippedItem
+        itemData = [i for i in ITEM_DATA if i['name'] == self.item][0]
+        self.itemCooldownMax = itemData['cooldown']
+        self.itemTimerMax = itemData['timer']
+        self.itemTimer = 0
+        self.itemCooldown = 0
 
         # self.audioMixer = audioMixer
+
+    def itemControls(self):
+        if py.key.get_just_pressed()[K_q] and self.itemTimer <= 0 and self.itemCooldown <= 0:
+            match self.item:
+                case 'Health Potion':
+                    self.changeHealth(100)
+            self.itemCooldown = self.itemCooldownMax
+        elif self.itemTimer > 0:
+            self.itemTimer -= self.dt
+        elif self.itemCooldown > 0:
+            self.itemCooldown -= self.dt
 
     def gunControls(self):
         buttonPress = py.mouse.get_pressed() if self.gunAuto else py.mouse.get_just_pressed()
@@ -261,6 +280,7 @@ class Player(Character):
         self.image = self.ogImage.copy()
 
     def input(self):
+        self.itemControls()
         self.gunControls()
         keys = py.key.get_pressed()
         inputDir = vect()

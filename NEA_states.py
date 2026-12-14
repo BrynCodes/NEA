@@ -1,3 +1,6 @@
+from os import listdir
+from random import shuffle
+
 from pygame.constants import SRCALPHA, SYSTEM_CURSOR_ARROW
 from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
@@ -23,34 +26,60 @@ class State:
 
 class StateManager:
 
-    def __init__(self, state):
-        self.prevState = None
+    def __init__(self, state, playerData, game):
+        self.stateClass = None
         self.state = state
-        self.setState(state)
         self.states = None
+        self.playerData = playerData
+        self.game = game
 
-    def getState(self, category='class'):
-        if category == 'class':
-            if type(self.state) == tuple:
-                return State(*[self.states[i] for i in self.state])
-            else:
-                return State(self.states[self.state])
-        else:
-            if type(self.state) == tuple:
-                return self.state[1]
-            return self.state
+    def getState(self):
+        return self.stateClass
 
-    def setState(self, state, *args):
-        self.prevState = self.state[-1] if type(self.state) == tuple else self.state
+    def setState(self, state):
         self.state = state
+        self.stateClass = self.states[self.state](self.playerData, self.game)
 
     def setAllStates(self, states: dict):
         self.states = states
+        self.setState(self.state)
+
+
+class Transition:
+
+    def __init__(self, funcs, **kwargs):
+        self.tintSpeed = 800
+        self.funcs = funcs
+        self.tint = 'tint'
+        self.tintSurf = py.Surface(SCREENSIZE)
+        self.tintPercent = 0
+        self.props = kwargs
+        self.completed = False
+
+    def update(self, win, dt):
+        if self.tint == 'untint':
+            self.tintPercent -= self.tintSpeed * dt
+            if self.tintPercent <= 0:
+                self.completed = True
+
+        if self.tint == 'tint':
+            self.tintPercent += self.tintSpeed * dt
+            if self.tintPercent >= 255:
+                if type(self.funcs) == list:
+                    for func in self.funcs:
+                        func()
+                else:
+                    self.funcs()
+                self.tint = 'untint'
+
+        self.tintPercent = max(0, min(self.tintPercent, 255))
+        self.tintSurf.set_alpha(self.tintPercent)
+        win.blit(self.tintSurf, (0, 0))
 
 
 class Shop:
 
-    def __init__(self, playerData):
+    def __init__(self, playerData, game):
         py.mouse.set_cursor(SYSTEM_CURSOR_ARROW)
 
         self.allSprites = py.sprite.Group()
@@ -71,29 +100,45 @@ class Shop:
 
 
 class GameState:
+    PATH = ASSETSPATH / 'Tilemaps'
 
-    def __init__(self, playerData):
+    def __init__(self, playerData, game):
+
+        self.game = game
+
+        self.player = None
+        self.groupData = None
+        self.unseeables = None
+        self.seeables = None
+        self.walls = None
+        self.allSprites = None
+        self.playerData = playerData
+        self.loadGroups()
+        self.hud = HUD(self.player)
 
         self.gameOverOpacity = 0
         self.gameOverTextDisplay = False
         self.gameOver = False
-        self.allSprites = Group()
-        self.walls = py.sprite.Group()
-        self.seeables = py.sprite.Group()
-        self.unseeables = py.sprite.Group()
-        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group(), self)
-        self.player = Player(self.groupData, playerData)
-        self.hud = HUD(self.player)
 
         self.gameOverBG = py.Surface(SCREENSIZE, SRCALPHA)
         self.gameOverText = GAMEOVERFONT.render('GAME OVER', False, 'red')
         self.gameOverTextRect = self.gameOverText.get_frect(center=CENTER)
 
-        self.tileMapSetup()
+        rooms = listdir(self.PATH)
+        shuffle(rooms)
 
-    def tileMapSetup(self):
-        path = ASSETSPATH / 'Tilemaps'
-        tmx = load_pygame(path / 'room_01_winding_corridor.tmx')
+        self.tileMapSetup(rooms[0])
+
+    def loadGroups(self):
+        self.allSprites = Group()
+        self.walls = py.sprite.Group()
+        self.seeables = py.sprite.Group()
+        self.unseeables = py.sprite.Group()
+        self.groupData = GroupData(self.allSprites, self.walls, self.seeables, self.unseeables, py.sprite.Group(), self)
+        self.player = Player(self.groupData, self.playerData)
+
+    def tileMapSetup(self, tileMap):
+        tmx = load_pygame(self.PATH / tileMap)
 
         bgGroup = py.sprite.Group()
         tiles = py.sprite.Group()

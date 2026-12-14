@@ -2,6 +2,8 @@
   {
     "name": "Health Potion",
     "filename": "HealthPotion.png",
+    "cooldown": 60,
+    "timer": 0,
     "usable": true
   },
   {

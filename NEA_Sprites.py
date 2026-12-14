@@ -130,7 +130,7 @@ class Gun(py.sprite.Sprite):
         self.fireTimer = 0
         self.recoilOffset = 0
 
-        imagePath = ASSETSPATH / 'Gun'
+        imagePath = ASSETSPATH / 'Guns'
         sfxPath = ASSETSPATH / 'SFX'
 
         self.unrotatedImage = py.image.load(imagePath / imageName).convert_alpha()

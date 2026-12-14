@@ -13,5 +13,5 @@ FONT = py.font.Font(ASSETSPATH / 'BoldPixels.ttf', 50)
 with open('Data/guns.json', 'r') as gunJson:
     GUN_DATA = load(gunJson)
 
-ITEM_DATA = [{'name': 'Healing Spray'}]
-
+with open('Data/items.json', 'r') as itemJson:
+    ITEM_DATA = load(itemJson)
