@@ -1,12 +1,9 @@
-from itertools import zip_longest
 from math import pi, sin, cos
 from typing import Literal
 
-import numpy as np
 from pygame import Vector2 as vect
 from pygame.constants import SRCALPHA, K_q, K_r
 
-from NEA_Characters import loadFrames, PlayerData
 from NEA_Constants import *
 
 FILEPATH = ASSETSPATH / 'HUD'
@@ -65,99 +62,6 @@ class ItemBox(py.sprite.Sprite):
         if self.item:
             self.image.blit(self.itemImage, self.itemImageRect)
         self.col = (41, 41, 41)
-
-
-class InventorySlots(py.sprite.Sprite):
-    def __init__(self, playerData, itemType, pos, *groups):
-        super().__init__(*groups)
-
-        self.playerData = playerData
-        self.itemType = itemType
-
-        self.image = py.Surface((112, 496))
-        self.rect = self.image.get_rect(center=pos)
-        self.image.fill((61, 61, 61))
-
-        self.itemBoxGroup = py.sprite.Group()
-
-        self.itemBoxes = np.array([ItemBox(itemType, '', (56, 56 + (96 * i)), self.itemBoxGroup) for i in range(5)])
-        self.dt = None
-
-    def update(self, dt):
-        self.dt = dt
-
-        if self.itemType == 'item':
-            items = self.playerData.items
-        else:
-            items = self.playerData.guns
-
-        for itemBox, item in zip_longest(self.itemBoxes, items):
-            itemBox.updateItem(item, self.itemType)
-            mousePos = py.mouse.get_pos() - vect(itemBox.rect.topleft) - vect(self.rect.topleft)
-            if 0 <= mousePos[0] <= itemBox.rect.w and 0 <= mousePos[1] <= itemBox.rect.h:
-                itemBox.highlight()
-                if py.mouse.get_just_pressed()[0] and item is not None:
-                    self.playerData.swap(self.itemType, item)
-
-        self.itemBoxGroup.update(dt)
-        self.itemBoxGroup.draw(self.image)
-
-
-class PlayerBox:
-
-    def __init__(self):
-        self.dt = None
-
-        self.animationCount = 0
-        self.characterImages = loadFrames('Player')[0]['S']
-        self.characterImages = [py.transform.scale_by(image, 3) for image in self.characterImages.copy()]
-        self.characterImage = self.characterImages[self.animationCount]
-        self.characterImageRect = self.characterImage.get_rect(center=(160, 160))
-
-    def animatePlayer(self):
-        self.animationCount = (self.animationCount + 3 * self.dt) % 2
-        self.characterImage = self.characterImages[int(self.animationCount)]
-
-    def update(self, surface, dt):
-        self.dt = dt
-        py.draw.rect(surface, (45, 45, 45), py.Rect(16, 16, 288, 288), border_radius=15)
-
-        self.animatePlayer()
-        surface.blit(self.characterImage, self.characterImageRect)
-
-
-class PlayerInfoBox(py.sprite.Sprite):
-    def __init__(self, playerData: PlayerData, *groups):
-        super().__init__(*groups)
-
-        self.playerData = playerData
-        self.playerBox = PlayerBox()
-        self.equippedItems = py.sprite.Group()
-        self.equippedGun = ItemBox('gun', playerData.equippedGun, (112, 440), self.equippedItems)
-        self.equippedItem = ItemBox('item', playerData.equippedItem, (208, 440), self.equippedItems)
-
-        self.image = py.Surface((320, 496))
-        self.rect = self.image.get_rect(midleft=(32, CENTER[1]))
-        print(self.rect.midbottom)
-        self.image.fill((61, 61, 61))
-
-        self.dt = None
-
-    def renderText(self):
-        cashText = FONT.render(f'CASH: ${self.playerData.cash}', False, '#D4AF37')
-        healthText = FONT.render(f'HEALTH: ♥{self.playerData.health}', False, 'White')
-        self.image.blit(healthText, healthText.get_rect(midtop=(160, 310)))
-        self.image.blit(cashText, cashText.get_rect(midbottom=(160, 400)))
-
-    def update(self, dt):
-        self.dt = dt
-        self.renderText()
-        self.equippedItem.updateItem(self.playerData.equippedItem, 'item')
-        self.equippedGun.updateItem(self.playerData.equippedGun, 'gun')
-
-        self.equippedItems.update(dt)
-        self.equippedItems.draw(self.image)
-        self.playerBox.update(self.image, dt)
 
 
 class TimerCircle:

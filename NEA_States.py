@@ -7,11 +7,10 @@ from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 from NEA_Characters import Player, GroupData
 from NEA_Constants import *
 from NEA_Enemies import Enemy
-from NEA_HUD import HUD, PlayerInfoBox, InventorySlots
-from NEA_Sprites import Group, Tile, CollisionTile, TextSprite
+from NEA_HUD import HUD
+from NEA_Sprites import Group, Tile, CollisionTile
 
 GAMEOVERFONT = py.Font(ASSETSPATH / 'BoldPixels.ttf', 100)
-SHOPFONT = py.Font(ASSETSPATH / 'BoldPixels.ttf', 40)
 
 
 class State:
@@ -76,27 +75,6 @@ class Transition:
         self.tintSurf.set_alpha(self.tintPercent)
         win.blit(self.tintSurf, (0, 0))
 
-
-class Shop:
-
-    def __init__(self, playerData, game):
-        py.mouse.set_cursor(SYSTEM_CURSOR_ARROW)
-
-        self.allSprites = py.sprite.Group()
-
-        PlayerInfoBox(playerData, self.allSprites)
-
-        InventorySlots(playerData, 'item', (568, CENTER[1]), self.allSprites)
-        InventorySlots(playerData, 'gun', (440, CENTER[1]), self.allSprites)
-        TextSprite(SHOPFONT, 'GUNS', 'White', (440, 80), False, self.allSprites)
-        TextSprite(SHOPFONT, 'ITEMS', 'White', (568, 80), False, self.allSprites)
-
-    def update(self, win, dt):
-        win.fill((20, 20, 20))
-        py.draw.rect(win, (50, 50, 50), py.Rect(16, 32, 640, 656), border_radius=30)
-
-        self.allSprites.update(dt)
-        self.allSprites.draw(win)
 
 
 class GameState:

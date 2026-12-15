@@ -294,8 +294,6 @@ class Player(Character):
             inputDir.x = 1
         if inputDir:
             inputDir.normalize_ip()
-            # if not py.mixer.get_busy():
-            #     self.audioMixer.playSound('footsteps')
         self.direction = inputDir
 
     def deathAnimation(self, dt):

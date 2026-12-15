@@ -11,6 +11,12 @@ class TextSprite(py.sprite.Sprite):
         super().__init__(*groups)
         self.image = font.render(text, aa, colour)
         self.rect = self.image.get_frect(center=pos)
+        self.font = font
+        self.colour = colour
+        self.aa = aa
+
+    def updateText(self, text):
+        self.image = self.font.render(text, self.aa, self.colour)
 
 
 class Group(py.sprite.Group):

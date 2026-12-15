@@ -2,7 +2,8 @@ from pygame import SYSTEM_CURSOR_CROSSHAIR
 
 from NEA_Characters import PlayerData
 from NEA_Constants import *
-from NEA_states import GameState, StateManager, Shop
+from NEA_Shop import Shop
+from NEA_States import GameState, StateManager
 
 
 class Game:
@@ -17,7 +18,7 @@ class Game:
         self.clock = py.time.Clock()
         self.running = True
 
-        playerData = PlayerData(30, 250, 'Revolver', 'Health Potion', [], ['Sniper Rifle'])
+        playerData = PlayerData(30, 250, 'P90', 'Health Potion', [], ['Sniper Rifle'])
         self.stateManager = StateManager('Shop', playerData, self)
         states = {'Game': GameState, 'Shop': Shop}
         self.stateManager.setAllStates(states)

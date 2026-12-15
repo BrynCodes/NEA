@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="29" tilewidth="64" tileheight="64" infinite="0" nextlayerid="8" nextobjectid="66">
+ <tileset firstgid="1" source="../Tilesets/Test.tsx"/>
+ <tileset firstgid="401" name="Crate" tilewidth="64" tileheight="84" tilecount="1" columns="0">
+  <grid orientation="orthogonal" width="1" height="1"/>
+  <tile id="0">
+   <image source="../crate.png" width="64" height="84"/>
+  </tile>
+ </tileset>
+ <layer id="1" name="Background" width="40" height="29">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,33,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,38,18,18,18,58,0,0,
+0,0,49,18,18,18,18,18,18,18,18,18,35,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,50,18,58,0,0,
+0,0,17,18,18,18,37,34,18,18,18,18,18,18,18,18,18,18,50,18,18,18,34,18,18,18,18,18,18,18,37,18,37,18,18,18,18,42,0,0,
+0,0,33,34,18,18,18,18,18,18,18,18,18,18,18,18,34,18,18,18,18,18,18,18,18,18,18,18,18,50,18,18,18,18,18,18,18,42,0,0,
+0,0,49,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,34,18,18,26,0,0,
+0,0,49,37,38,18,18,52,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,18,18,18,37,26,0,0,
+0,0,17,38,18,18,18,58,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,49,18,18,18,18,42,0,0,
+0,0,49,18,18,18,18,58,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,33,18,18,18,18,58,0,0,
+0,0,33,18,18,18,18,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,33,37,18,18,18,26,0,0,
+0,0,17,18,18,18,18,58,0,0,0,0,0,0,49,18,18,18,18,50,38,18,18,18,18,42,0,0,0,0,0,0,33,18,18,18,18,26,0,0,
+0,0,17,18,18,18,18,58,0,0,0,0,0,0,17,18,18,18,18,35,18,18,18,18,18,58,0,0,0,0,0,0,17,18,18,18,18,58,0,0,
+0,0,33,18,18,18,18,42,0,0,0,0,0,0,49,18,18,18,18,18,18,18,18,18,18,42,0,0,0,0,0,0,49,18,18,18,18,58,0,0,
+0,0,33,18,18,18,18,58,0,0,0,0,0,0,33,18,18,18,19,18,18,18,18,38,38,58,0,0,0,0,0,0,49,18,18,18,18,42,0,0,
+0,0,49,18,18,18,18,42,0,0,0,0,0,0,17,18,18,18,18,18,18,18,18,18,18,58,0,0,0,0,0,0,33,18,18,18,18,58,0,0,
+0,0,17,18,18,38,18,42,0,0,0,0,0,0,0,0,0,54,18,18,18,18,52,0,0,0,0,0,0,0,0,0,49,18,18,18,18,42,0,0,
+0,0,17,18,18,18,18,42,0,0,0,0,0,0,0,0,0,49,18,34,18,18,42,0,0,0,0,0,0,0,0,0,17,18,18,18,18,42,0,0,
+0,0,33,18,18,18,18,58,0,0,0,0,0,0,0,0,0,17,18,18,18,18,42,0,0,0,0,0,0,0,0,0,49,18,18,18,18,26,0,0,
+0,0,33,18,18,18,18,20,0,0,0,0,0,0,0,0,0,22,18,18,18,18,20,0,0,0,0,0,0,0,0,0,22,18,18,18,18,26,0,0,
+0,0,17,18,18,37,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,26,0,0,
+0,0,49,18,18,18,18,18,18,18,18,18,18,18,18,19,18,50,18,18,18,18,18,18,38,18,18,18,18,18,18,18,18,18,18,18,18,58,0,0,
+0,0,17,18,18,18,18,18,18,18,18,18,18,18,18,18,50,18,18,18,35,18,18,18,18,18,18,18,18,19,18,18,18,18,18,18,18,42,0,0,
+0,0,49,18,18,18,19,38,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,50,18,37,18,18,18,18,18,18,18,18,18,58,0,0,
+0,0,33,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,34,18,18,18,18,18,18,18,18,18,18,18,18,37,18,18,58,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="4" name="Walls" width="40" height="29">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,1,3,5,6,2,2,2,3,2,6,2,2,7,2,2,5,3,3,2,7,3,7,3,3,5,2,2,6,2,5,5,2,6,2,3,4,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,66,71,66,69,66,71,66,66,66,66,66,66,66,66,66,67,67,69,67,66,66,67,66,66,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,6,2,7,7,2,5,7,2,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,66,66,0,0,0,0,0,0,66,66,68,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,3,5,3,6,5,2,2,3,3,0,0,0,0,0,0,3,2,3,2,5,2,3,2,3,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,65,66,66,66,66,66,66,66,67,66,66,71,66,66,70,66,66,67,71,66,66,69,66,66,66,66,66,66,66,66,71,67,66,66,67,68,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="Decoration" width="40" height="29">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,25,0,0,0,0,0,0,25,0,0,0,0,0,0,25,0,0,0,0,0,0,25,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,25,0,0,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,25,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,25,0,0,0,0,0,0,25,0,0,0,0,0,0,25,0,0,0,0,0,0,25,0,0,0,0,0,0,25,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="7" name="Deco Objects">
+  <object id="57" gid="2147484049" x="1000" y="874" width="64" height="84"/>
+  <object id="58" gid="401" x="1070" y="874" width="64" height="84"/>
+  <object id="59" gid="401" x="1560" y="874" width="64" height="84"/>
+  <object id="60" gid="2147484049" x="940" y="1084" width="64" height="84"/>
+  <object id="61" gid="401" x="1560" y="1084" width="64" height="84"/>
+  <object id="62" gid="401" x="1100" y="384" width="64" height="84"/>
+  <object id="63" gid="2147484049" x="1800" y="384" width="64" height="84"/>
+  <object id="64" gid="401" x="700" y="1604" width="64" height="84"/>
+  <object id="65" gid="401" x="1700" y="1604" width="64" height="84"/>
+ </objectgroup>
+ <objectgroup id="3" name="Collisions" visible="0">
+  <object id="1" x="128" y="128" width="2304" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="2" x="128" y="192" width="24" height="1472">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="3" x="2408" y="192" width="24" height="1472">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="4" x="488" y="512" width="24" height="832">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="5" x="512" y="512" width="1536" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="6" x="2048" y="512" width="24" height="832">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="7" x="896" y="704" width="768" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="8" x="896" y="768" width="24" height="320">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="9" x="1640" y="768" width="24" height="320">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="10" x="896" y="1088" width="192" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="11" x="1088" y="1088" width="24" height="256">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="12" x="1448" y="1088" width="24" height="256">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="13" x="1472" y="1088" width="192" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="14" x="512" y="1280" width="576" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="15" x="1472" y="1280" width="576" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="16" x="128" y="1664" width="2304" height="64">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="17" x="724" y="344" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="18" x="1172" y="344" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="19" x="1620" y="344" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="20" x="2068" y="344" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="21" x="468" y="1496" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="22" x="916" y="1496" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="23" x="1364" y="1496" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="24" x="1812" y="1496" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="25" x="2260" y="1496" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="26" x="1108" y="920" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="27" x="1428" y="920" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="28" x="276" y="920" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="29" x="2260" y="920" width="28" height="36">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="5" name="LineOfSight">
+  <properties>
+   <property name="Seeable" type="bool" value="true"/>
+  </properties>
+  <object id="30" x="152" y="192" width="2256" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="31" x="488" y="512" width="1584" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="32" x="920" y="768" width="720" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="33" x="920" y="1088" width="192" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="34" x="1448" y="1088" width="192" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="35" x="488" y="1344" width="624" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="36" x="1448" y="1344" width="624" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="37" x="152" y="1664" width="2256" height="1">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="38" x="152" y="192" width="1" height="1472">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="39" x="2408" y="192" width="1" height="1472">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="40" x="488" y="512" width="1" height="832">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="41" x="2072" y="512" width="1" height="832">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="42" x="920" y="768" width="1" height="320">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="43" x="1640" y="768" width="1" height="320">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="44" x="1112" y="1088" width="1" height="256">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="45" x="1448" y="1088" width="1" height="256">
+   <properties>
+    <property name="Seeable" type="bool" value="false"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="6" name="Enemy Locations">
+  <object id="46" x="1400" y="270">
+   <properties>
+    <property name="ID" type="int" value="0"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="47" x="2250" y="270">
+   <properties>
+    <property name="ID" type="int" value="0"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="48" x="2150" y="640">
+   <properties>
+    <property name="ID" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="49" x="2150" y="1500">
+   <properties>
+    <property name="ID" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="50" x="1900" y="1400">
+   <properties>
+    <property name="ID" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="51" x="700" y="1400">
+   <properties>
+    <property name="ID" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="52" x="420" y="900">
+   <properties>
+    <property name="ID" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="53" x="420" y="1300">
+   <properties>
+    <property name="ID" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="54" x="1000" y="880">
+   <properties>
+    <property name="ID" type="int" value="4"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="55" x="1580" y="880">
+   <properties>
+    <property name="ID" type="int" value="4"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="56" x="1280" y="1030">
+   <properties>
+    <property name="ID" type="int" value="5"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+</map>
