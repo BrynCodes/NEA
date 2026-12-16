@@ -11,12 +11,16 @@ FILEPATH = ASSETSPATH / 'HUD'
 
 class ItemBox(py.sprite.Sprite):
 
-    def __init__(self, itemType: Literal['gun', 'item'], item, pos, *groups):
+    def __init__(self, itemType: Literal['gun', 'item', 'dynamic'], item, pos, scale, *groups):
         super().__init__(*groups)
 
+        self.hightlighted = False
         self.item = None
-        self.col = None
-        self.image = py.Surface((80, 80), SRCALPHA)
+        self.col = (41, 41, 41)
+        self.size = 80 * scale
+        self.scale = scale
+
+        self.image = py.Surface((self.size, self.size), SRCALPHA)
         self.rect = self.image.get_rect(center=pos)
 
         self.col = (41, 41, 41)
@@ -27,8 +31,15 @@ class ItemBox(py.sprite.Sprite):
 
         self.dt = None
 
-    def highlight(self):
-        self.col = (51, 51, 51)
+    def highlight(self, mousePos):
+        mousePos -= vect(self.rect.topleft)
+        if 0 <= mousePos[0] <= self.size and 0 <= mousePos[1] <= self.size:
+            self.col = (51, 51, 51)
+            self.hightlighted = True
+            return True
+        self.col = (41, 41, 41)
+        self.hightlighted = False
+        return False
 
     def updateItem(self, item, itemType):
         if item:
@@ -37,12 +48,21 @@ class ItemBox(py.sprite.Sprite):
         else:
             self.item = False
 
-    def loadItem(self, item, itemType):
-        imagePath = ASSETSPATH / f'{itemType.capitalize()}s'
+    def findItemData(self, item, itemType):                     #### FIX
+        if itemType != 'dynamic':
+            datas = [GUN_DATA if itemType == 'gun' else ITEM_DATA]
+        else:
+            datas = [GUN_DATA, ITEM_DATA]
+        itemData = []
+        for data in datas:
+            itemData.append([g for g in data if g['name'] == item])
 
-        data = GUN_DATA if itemType == 'gun' else ITEM_DATA
-        itemData = [g for g in data if g['name'] == item]
-        itemData = itemData[0] if itemData else None
+        return itemData[0][0] if itemData else None
+
+    def loadItem(self, item, itemType):
+
+        imagePath = ASSETSPATH / f'{itemType.capitalize()}s'
+        itemData = self.findItemData(item, itemType)
         if itemData is None:
             raise Exception(f'{item} is not An Item')
         if itemType == 'gun':
@@ -53,15 +73,17 @@ class ItemBox(py.sprite.Sprite):
         else:
             self.itemImage = py.image.load(imagePath / itemData['filename']).convert_alpha()
 
-        self.itemImageRect = self.itemImage.get_frect(center=(40, 40))
+        if self.size != 1:
+            self.itemImage = py.transform.scale_by(self.itemImage, self.scale)
+
+        self.itemImageRect = self.itemImage.get_frect(center=(self.size // 2, self.size // 2))
 
     def update(self, dt):
         self.dt = dt
 
-        py.draw.rect(self.image, self.col, py.Rect(0, 0, 80, 80), border_radius=8)
+        py.draw.rect(self.image, self.col, py.Rect(0, 0, self.size, self.size), border_radius=self.size // 10)
         if self.item:
             self.image.blit(self.itemImage, self.itemImageRect)
-        self.col = (41, 41, 41)
 
 
 class TimerCircle:
@@ -114,8 +136,8 @@ class HUD:
         self.rButtonPressed = py.image.load(FILEPATH / 'R_Button_1.png').convert_alpha()
         self.rButtonRect = self.qButton.get_rect(midbottom=(1120, 616))
 
-        ItemBox('gun', playerData.equippedGun, (1120, 656), self.sprites)
-        ItemBox('item', playerData.equippedItem, (1216, 656), self.sprites)
+        ItemBox('gun', playerData.equippedGun, (1120, 656), 1, self.sprites)
+        ItemBox('item', playerData.equippedItem, (1216, 656), 1, self.sprites)
 
     def cursor(self, win):
         self.cursorRect.center = py.mouse.get_pos() - vect(0, 16)

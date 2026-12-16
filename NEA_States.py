@@ -1,7 +1,7 @@
 from os import listdir
 from random import shuffle
 
-from pygame.constants import SRCALPHA, SYSTEM_CURSOR_ARROW
+from pygame.constants import SRCALPHA
 from pytmx import TiledTileLayer, TiledObjectGroup, load_pygame
 
 from NEA_Characters import Player, GroupData
