@@ -112,7 +112,7 @@ class Enemy(Character):
                 self.strafeTimer = uniform(0.8, 1.6)
             self.direction = vect(-self.relPlayerVect.y, self.relPlayerVect.x).normalize() * self.strafeDir
 
-        self.gun.fire(self.groupData)
+        # self.gun.fire(self.groupData)
 
     def moveTo(self, target, stopDistance=8):
         targetDir = vect(target) - self.posVect

@@ -201,7 +201,7 @@ class LineOfSight:
 
         self.blockUnseeables(lines)
 
-        for solid in self.walls:
-            py.draw.rect(self.drawSurface, (0, 0, 0, 0), solid.onScreenPos)  # TEST
+        # for solid in self.walls:
+        #     py.draw.rect(self.drawSurface, (0, 0, 0, 0), solid.onScreenPos)  # TEST
 
         win.blit(self.drawSurface, (0, 0))

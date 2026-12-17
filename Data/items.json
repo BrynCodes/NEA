@@ -2,41 +2,62 @@
   {
     "name": "Health Potion",
     "filename": "HealthPotion.png",
-    "cooldown": 60,
+    "cooldown": 40,
     "timer": 0,
-    "usable": true
+    "usable": true,
+    "description": "Restores 100 Health."
   },
   {
     "name": "Damage Potion",
     "filename": "DamagePotion.png",
-    "usable": true
+    "cooldown": 40,
+    "timer": 8,
+    "usable": true,
+    "description": "Doubles the damage of your bullets for 8 seconds."
   },
   {
     "name": "Protection Potion",
     "filename": "ProtectionPotion.png",
-    "usable": true
+    "cooldown": 45,
+    "timer": 10,
+    "usable": true,
+    "description": "Halves the damage you take for 10 seconds."
   },
   {
     "name": "Speed Potion",
     "filename": "SpeedPotion.png",
-    "usable": true
+    "cooldown": 35,
+    "timer": 8,
+    "usable": true,
+    "description": "Boosts your walk speed for 8 seconds."
   },
   {
     "name": "Instant Reload",
     "filename": "InstantReload.png",
-    "usable": true
+    "cooldown": 30,
+    "timer": 0,
+    "usable": true,
+    "description": "Instantly refills your magazine."
   },
   {
     "name": "Hollow Point Bullets",
     "filename": "HollowPoint.png",
-    "usable": false
+    "increase": 0.1,
+    "usable": false,
+    "description": "Your bullets deal 10% more damage."
   },
   {
     "name": "Armoured Plates",
-    "usable": false
+    "filename": "ArmouredPlates.png",
+    "increase": 0.1,
+    "usable": false,
+    "description": "You take 10% less damage."
   },
   {
     "name": "Durability Enhancer",
-    "usable": false
+    "filename": "DurabilityEnhancer.png",
+    "increase": 20,
+    "usable": false,
+    "description": "Increases your maximum health by 20."
   }
 ]

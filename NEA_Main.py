@@ -18,7 +18,8 @@ class Game:
         self.clock = py.time.Clock()
         self.running = True
 
-        playerData = PlayerData(30, 250, 'P90', 'Health Potion', [], ['Sniper Rifle'])
+        playerData = PlayerData(30, 250, 'P90', 'Instant Reload', ['Instant Reload'],
+                                ['Sniper Rifle', 'Revolver', 'SMG'])
         self.stateManager = StateManager('Shop', playerData, self)
         states = {'Game': GameState, 'Shop': Shop}
         self.stateManager.setAllStates(states)

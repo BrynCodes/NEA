@@ -76,7 +76,8 @@ class Character(py.sprite.Sprite):
         self.fullHealth = health
         self.health = health
         self.hidden = False
-        self.speed = 300
+        self.speed = 0
+        self.protection = 1
 
         self.gunAuto = False
         self.gun = Gun(self, self.getGunData(gun), groupData.allSprites, *groups)
@@ -104,6 +105,8 @@ class Character(py.sprite.Sprite):
         return self.health
 
     def changeHealth(self, amount):
+        if amount < 0:
+            amount *= self.protection
         if self.health + amount < 0:
             self.health = 0
         elif self.health + amount > self.fullHealth:
@@ -216,7 +219,6 @@ class PlayerData:
     items: list[str]
     guns: list[str]
 
-
     def swap(self, itemType, item):
         equippedItem, items = (self.equippedGun, self.guns) if itemType == 'gun' else (self.equippedItem, self.items)
         temp = equippedItem
@@ -230,7 +232,6 @@ class PlayerData:
         else:
             self.items = items
             self.equippedItem = equippedItem
-
 
 
 class Player(Character):
@@ -249,6 +250,10 @@ class Player(Character):
         self.itemTimer = 0
         self.itemCooldown = 0
 
+        self.ogSpeed = self.speed
+        self.ogProtection = self.protection
+        self.ogDmg = self.gun.dmg
+
         # self.audioMixer = audioMixer
 
     def itemControls(self):
@@ -256,11 +261,24 @@ class Player(Character):
             match self.item:
                 case 'Health Potion':
                     self.changeHealth(100)
+                case 'Damage Potion':
+                    self.gun.dmg *= 2
+                case 'Protection Potion':
+                    self.protection -= 0.5
+                case 'Speed Potion':
+                    self.speed += 100
+                case 'Instant Reload':
+                    self.gun.bulletNum = self.gun.bulletMax
+
             self.itemCooldown = self.itemCooldownMax
+            self.itemTimer = self.itemTimerMax
         elif self.itemTimer > 0:
             self.itemTimer -= self.dt
         elif self.itemCooldown > 0:
             self.itemCooldown -= self.dt
+            self.speed = self.ogSpeed
+            self.protection = self.ogProtection
+            self.gun.dmg = self.ogDmg
 
     def gunControls(self):
         buttonPress = py.mouse.get_pressed() if self.gunAuto else py.mouse.get_just_pressed()

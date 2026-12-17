@@ -1,19 +1,21 @@
 from itertools import zip_longest
 
 import numpy as np
-import pygame as py
 from pygame import SYSTEM_CURSOR_ARROW
 from pygame import Vector2 as vect
-from pygame.constants import SRCALPHA
+from pygame.constants import SRCALPHA, DIRECTION_TTB
 
 from NEA_Characters import loadFrames, PlayerData
+from NEA_Constants import *
 from NEA_HUD import ItemBox
 from NEA_Sprites import TextSprite
-from NEA_Constants import *
 
 FILEPATH = ASSETSPATH / 'HUD'
 
+INFOTITLEFONT = py.Font(ASSETSPATH / 'BoldPixels.ttf', 40)
 SHOPFONT = py.Font(ASSETSPATH / 'BoldPixels.ttf', 40)
+INFOFONT = py.Font(ASSETSPATH / 'BoldPixels.ttf', 30)
+SHOPFONT.set_direction(DIRECTION_TTB)
 
 
 class InventorySlots(py.sprite.Sprite):
@@ -23,9 +25,8 @@ class InventorySlots(py.sprite.Sprite):
         self.playerData = playerData
         self.itemType = itemType
 
-        self.image = py.Surface((112, 496))
-        self.rect = self.image.get_rect(center=pos)
-        self.image.fill((61, 61, 61))
+        self.image = py.Surface((112, 496), SRCALPHA)
+        self.rect = self.image.get_rect(topleft=pos)
 
         self.itemBoxGroup = py.sprite.Group()
 
@@ -33,8 +34,11 @@ class InventorySlots(py.sprite.Sprite):
             [ItemBox(itemType, '', (56, 56 + (96 * i)), 1, self.itemBoxGroup, globalItemBoxGroup) for i in range(5)])
         self.dt = None
 
+
     def update(self, dt):
         self.dt = dt
+        py.draw.rect(self.image, '#3D3D3D', py.Rect(0, 0, 112, 496), border_radius=15)
+
 
         if self.itemType == 'item':
             items = self.playerData.items
@@ -68,7 +72,7 @@ class PlayerBox:
 
     def update(self, surface, dt):
         self.dt = dt
-        py.draw.rect(surface, (45, 45, 45), py.Rect(16, 16, 288, 288), border_radius=15)
+        py.draw.rect(surface, (41, 41, 41), py.Rect(16, 16, 288, 288), border_radius=15)
 
         self.animatePlayer()
         surface.blit(self.characterImage, self.characterImageRect)
@@ -84,26 +88,26 @@ class PlayerInfoBox(py.sprite.Sprite):
         self.equippedGun = ItemBox('gun', playerData.equippedGun, (112, 440), 1, self.spriteGroup, globalItemBoxGroup)
         self.equippedItem = ItemBox('item', playerData.equippedItem, (208, 440), 1, self.spriteGroup,
                                     globalItemBoxGroup)
-        self.cashText = TextSprite(FONT, f'CASH: ${self.playerData.cash}', '#D4AF37', (160, 375), False,
+        self.cashText = TextSprite(FONT, f'CASH: ${self.playerData.cash}', '#D4AF37', (48, 350.5), False,
                                    self.spriteGroup)
-        self.healthText = TextSprite(FONT, f'HEALTH: ♥{self.playerData.health}', 'White', (160, 334), False,
+        self.healthText = TextSprite(FONT, f'HEALTH: ♥{self.playerData.health}', 'White', (6, 309.5), False,
                                      self.spriteGroup)
 
-        self.image = py.Surface((320, 496))
-        self.rect = self.image.get_rect(midleft=(32, CENTER[1]))
-        self.image.fill((61, 61, 61))
+        self.image = py.Surface((320, 496), SRCALPHA)
+        self.rect = self.image.get_rect(topleft=(16, 32))
 
         self.dt = None
 
     def update(self, dt):
         self.dt = dt
+        py.draw.rect(self.image, '#3D3D3D', py.Rect(0, 0, 320, 496), border_radius=30)
         self.equippedItem.updateItem(self.playerData.equippedItem, 'item')
         self.equippedGun.updateItem(self.playerData.equippedGun, 'gun')
         mousePos = py.mouse.get_pos() - vect(self.rect.topleft)
         self.equippedGun.highlight(mousePos.copy())
         self.equippedItem.highlight(mousePos.copy())
 
-        self.healthText.updateText(f'CASH: ${self.playerData.cash}')
+        self.cashText.updateText(f'CASH: ${self.playerData.cash}')
         self.healthText.updateText(f'HEALTH: ♥{self.playerData.health}')
 
         self.spriteGroup.update(dt)
@@ -129,7 +133,7 @@ class ItemInfo(py.sprite.Sprite):
         for itemBox in self.itemBoxGroup:
             if itemBox.getHighlighted():
                 item, itemType = itemBox.getItem()
-                if item != self.currentItem:
+                if item != self.currentItem and item is not None:
                     self.itemBox.updateItem(item, itemType)
                     self.currentItemType = itemType
                     self.currentItem = item
@@ -140,17 +144,36 @@ class ItemInfo(py.sprite.Sprite):
         self.descriptionSprites = py.sprite.Group()
         if self.currentItemType == 'gun':
             data = [g for g in GUN_DATA if g['name'] == self.currentItem][0]
+            TextSprite(INFOFONT, f'DAMAGE: {data['damage']}', '#AAAAAA', (272, 51), False, self.descriptionSprites)
+            TextSprite(INFOFONT, f'Bullets: {data['bullets']}', '#AAAAAA', (272, 71), False, self.descriptionSprites)
+            TextSprite(INFOFONT, f'AUTO: {data['auto']}', '#AAAAAA', (272, 91), False, self.descriptionSprites)
+        else:
 
-            TextSprite(SHOPFONT, data['name'], 'White', (383.5, 35.5), False, self.descriptionSprites)
+            data = [i for i in ITEM_DATA if i['name'] == self.currentItem][0]
+            TextSprite(INFOFONT, f'TIMER: {data['timer']}', '#AAAAAA', (272, 51), False, self.descriptionSprites)
+            TextSprite(INFOFONT, f'COOLDOWN: {data['cooldown']}', '#AAAAAA', (272, 71), False, self.descriptionSprites)
 
+        TextSprite(INFOTITLEFONT, data['name'], 'White', (272, 16), False, self.descriptionSprites)
+        TextSprite(INFOFONT, data['description'], '#777777', (272, 131), False, self.descriptionSprites)
 
     def update(self, dt):
-        py.draw.rect(self.image, (50, 50, 50), py.Rect(0, 0, 592, 272), border_radius=30)
+        py.draw.rect(self.image, '#3D3D3D', py.Rect(0, 0, 592, 272), border_radius=30)
         self.updateItem()
 
         self.itemBox.update(dt)
         self.image.blit(self.itemBox.image, self.itemBox.rect)
         self.descriptionSprites.draw(self.image)
+
+
+class ShopMenu(py.sprite.Sprite):
+
+    def __init__(self, *groups):
+        super().__init__(*groups)
+        self.image = py.Surface((592, 368), SRCALPHA)
+        self.rect = self.image.get_rect(topleft=(672, 320))
+
+    def update(self, dt):
+        py.draw.rect(self.image, '#3D3D3D', py.Rect(0, 0, 592, 368), border_radius=30)
 
 
 class Shop:
@@ -163,15 +186,14 @@ class Shop:
 
         PlayerInfoBox(playerData, self.itemBoxGroup, self.allSprites)
 
-        InventorySlots(playerData, 'item', (568, CENTER[1]), self.itemBoxGroup, self.allSprites)
-        InventorySlots(playerData, 'gun', (440, CENTER[1]), self.itemBoxGroup, self.allSprites)
-        TextSprite(SHOPFONT, 'GUNS', 'White', (440, 80), False, self.allSprites)
-        TextSprite(SHOPFONT, 'ITEMS', 'White', (568, 80), False, self.allSprites)
+        InventorySlots(playerData, 'gun', (384, 32), self.itemBoxGroup, self.allSprites)
+        InventorySlots(playerData, 'item', (544, 32), self.itemBoxGroup, self.allSprites)
+        TextSprite(SHOPFONT, 'GUNS', 'White', (350, 208), False, self.allSprites)
+        TextSprite(SHOPFONT, 'ITEMS', 'White', (510, 188), False, self.allSprites)
         ItemInfo(self.itemBoxGroup, self.allSprites)
+        ShopMenu(self.allSprites)
 
     def update(self, win, dt):
         win.fill((20, 20, 20))
-        py.draw.rect(win, (50, 50, 50), py.Rect(16, 32, 640, 656), border_radius=30)
-
         self.allSprites.update(dt)
         self.allSprites.draw(win)

@@ -9,8 +9,8 @@ class TextSprite(py.sprite.Sprite):
 
     def __init__(self, font: py.Font, text, colour, pos, aa=False, *groups):
         super().__init__(*groups)
-        self.image = font.render(text, aa, colour)
-        self.rect = self.image.get_frect(center=pos)
+        self.image = font.render(text, aa, colour, wraplength=304)
+        self.rect = self.image.get_frect(topleft=pos)
         self.font = font
         self.colour = colour
         self.aa = aa
