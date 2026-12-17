@@ -4,6 +4,7 @@ import numpy as np
 import pygame as py
 from pygame import SYSTEM_CURSOR_ARROW
 from pygame import Vector2 as vect
+from pygame.constants import SRCALPHA
 
 from NEA_Characters import loadFrames, PlayerData
 from NEA_HUD import ItemBox
@@ -80,7 +81,7 @@ class PlayerInfoBox(py.sprite.Sprite):
         self.playerData = playerData
         self.playerBox = PlayerBox()
         self.spriteGroup = py.sprite.Group()
-        self.equippedGun = ItemBox('dynamic', playerData.equippedGun, (112, 440), 1, self.spriteGroup, globalItemBoxGroup)
+        self.equippedGun = ItemBox('gun', playerData.equippedGun, (112, 440), 1, self.spriteGroup, globalItemBoxGroup)
         self.equippedItem = ItemBox('item', playerData.equippedItem, (208, 440), 1, self.spriteGroup,
                                     globalItemBoxGroup)
         self.cashText = TextSprite(FONT, f'CASH: ${self.playerData.cash}', '#D4AF37', (160, 375), False,
@@ -114,8 +115,42 @@ class ItemInfo(py.sprite.Sprite):
 
     def __init__(self, itemBoxGroup, *groups):
         super().__init__(*groups)
+        self.descriptionSprites = py.sprite.Group()
+        self.itemBoxGroup = itemBoxGroup
 
-        self.itemBox = ItemBox()
+        self.itemBox = ItemBox('dynamic', '', (136, 136), 3)
+
+        self.image = py.Surface((592, 272), SRCALPHA)
+        self.rect = self.image.get_rect(topleft=(672, 32))
+        self.currentItem = ''
+        self.currentItemType = ''
+
+    def updateItem(self):
+        for itemBox in self.itemBoxGroup:
+            if itemBox.getHighlighted():
+                item, itemType = itemBox.getItem()
+                if item != self.currentItem:
+                    self.itemBox.updateItem(item, itemType)
+                    self.currentItemType = itemType
+                    self.currentItem = item
+                    self.description()
+                    return
+
+    def description(self):
+        self.descriptionSprites = py.sprite.Group()
+        if self.currentItemType == 'gun':
+            data = [g for g in GUN_DATA if g['name'] == self.currentItem][0]
+
+            TextSprite(SHOPFONT, data['name'], 'White', (383.5, 35.5), False, self.descriptionSprites)
+
+
+    def update(self, dt):
+        py.draw.rect(self.image, (50, 50, 50), py.Rect(0, 0, 592, 272), border_radius=30)
+        self.updateItem()
+
+        self.itemBox.update(dt)
+        self.image.blit(self.itemBox.image, self.itemBox.rect)
+        self.descriptionSprites.draw(self.image)
 
 
 class Shop:
@@ -132,6 +167,7 @@ class Shop:
         InventorySlots(playerData, 'gun', (440, CENTER[1]), self.itemBoxGroup, self.allSprites)
         TextSprite(SHOPFONT, 'GUNS', 'White', (440, 80), False, self.allSprites)
         TextSprite(SHOPFONT, 'ITEMS', 'White', (568, 80), False, self.allSprites)
+        ItemInfo(self.itemBoxGroup, self.allSprites)
 
     def update(self, win, dt):
         win.fill((20, 20, 20))

@@ -14,8 +14,8 @@ class ItemBox(py.sprite.Sprite):
     def __init__(self, itemType: Literal['gun', 'item', 'dynamic'], item, pos, scale, *groups):
         super().__init__(*groups)
 
-        self.hightlighted = False
-        self.item = None
+        self.highlighted = False
+        self.itemInSlot = None
         self.col = (41, 41, 41)
         self.size = 80 * scale
         self.scale = scale
@@ -25,53 +25,55 @@ class ItemBox(py.sprite.Sprite):
 
         self.col = (41, 41, 41)
 
+        self.item = None
+        self.itemType = None
+
         self.itemImageRect = None
         self.itemImage = None
         self.updateItem(item, itemType)
 
         self.dt = None
 
+    def getHighlighted(self):
+        return self.highlighted
+
+    def getItem(self):
+        return self.item, self.itemType
+
     def highlight(self, mousePos):
         mousePos -= vect(self.rect.topleft)
         if 0 <= mousePos[0] <= self.size and 0 <= mousePos[1] <= self.size:
             self.col = (51, 51, 51)
-            self.hightlighted = True
+            self.highlighted = True
             return True
         self.col = (41, 41, 41)
-        self.hightlighted = False
+        self.highlighted = False
         return False
 
     def updateItem(self, item, itemType):
+        self.item = item
+        self.itemType = itemType
         if item:
-            self.loadItem(item, itemType)
-            self.item = True
+            self.loadItem()
+            self.itemInSlot = True
         else:
-            self.item = False
+            self.itemInSlot = False
 
-    def findItemData(self, item, itemType):                     #### FIX
-        if itemType != 'dynamic':
-            datas = [GUN_DATA if itemType == 'gun' else ITEM_DATA]
-        else:
-            datas = [GUN_DATA, ITEM_DATA]
-        itemData = []
-        for data in datas:
-            itemData.append([g for g in data if g['name'] == item])
+    def loadItem(self):
+        data = GUN_DATA if self.itemType == 'gun' else ITEM_DATA
+        itemData = [g for g in data if g['name'] == self.item]
+        itemFile = itemData[0]['filename'] if itemData else None
 
-        return itemData[0][0] if itemData else None
-
-    def loadItem(self, item, itemType):
-
-        imagePath = ASSETSPATH / f'{itemType.capitalize()}s'
-        itemData = self.findItemData(item, itemType)
+        imagePath = ASSETSPATH / f'{self.itemType.capitalize()}s'/itemFile
         if itemData is None:
-            raise Exception(f'{item} is not An Item')
-        if itemType == 'gun':
+            raise Exception(f'{self.item} is not An Item')
+        if self.itemType == 'gun':
 
-            self.itemImage = py.image.load(imagePath / itemData['filename']).convert_alpha()
+            self.itemImage = py.image.load(imagePath).convert_alpha()
             self.itemImage = py.transform.rotate(self.itemImage, 22.5)
             self.itemImage = py.transform.flip(self.itemImage, True, False)
         else:
-            self.itemImage = py.image.load(imagePath / itemData['filename']).convert_alpha()
+            self.itemImage = py.image.load(imagePath).convert_alpha()
 
         if self.size != 1:
             self.itemImage = py.transform.scale_by(self.itemImage, self.scale)
@@ -82,7 +84,7 @@ class ItemBox(py.sprite.Sprite):
         self.dt = dt
 
         py.draw.rect(self.image, self.col, py.Rect(0, 0, self.size, self.size), border_radius=self.size // 10)
-        if self.item:
+        if self.itemInSlot:
             self.image.blit(self.itemImage, self.itemImageRect)
 
 
