@@ -34,11 +34,9 @@ class InventorySlots(py.sprite.Sprite):
             [ItemBox(itemType, '', (56, 56 + (96 * i)), 1, self.itemBoxGroup, globalItemBoxGroup) for i in range(5)])
         self.dt = None
 
-
     def update(self, dt):
         self.dt = dt
         py.draw.rect(self.image, '#3D3D3D', py.Rect(0, 0, 112, 496), border_radius=15)
-
 
         if self.itemType == 'item':
             items = self.playerData.items
@@ -167,14 +165,41 @@ class ItemInfo(py.sprite.Sprite):
 
 class ShopMenu(py.sprite.Sprite):
 
-    def __init__(self, *groups):
+    def __init__(self, globalItemBoxGroup, *groups):
         super().__init__(*groups)
-        self.image = py.Surface((592, 368), SRCALPHA)
-        self.rect = self.image.get_rect(topleft=(672, 320))
+        self.dt = None
+        self.image = py.Surface((592, 304), SRCALPHA)
+        self.rect = self.image.get_rect(topleft=(672, 384))
+        self.items = []
+        self.guns = ['P90']
+        self.gunBoxes = py.sprite.Group()
+        self.itemBoxes = py.sprite.Group()
+
+        for i in range(3):
+            for j in range(3):
+                ItemBox('gun', '', (56 + (96 * i), 56 + (96 * j)), 1, globalItemBoxGroup, self.gunBoxes)
+
+        for i in range(3):
+            for j in range(3):
+                ItemBox('item', '', (344 + (96 * i), 56 + (96 * j)), 1, globalItemBoxGroup, self.itemBoxes)
+
+    def updateItemBoxes(self, itemBoxes, items, itemType):
+        for itemBox, item in zip_longest(itemBoxes, items):
+            itemBox.updateItem(item, itemType)
+            if itemBox.highlight(py.mouse.get_pos() - vect(self.rect.topleft)) and py.mouse.get_just_pressed()[
+                0] and item is not None:
+                print('click')
+
+        itemBoxes.update(self.dt)
+        itemBoxes.draw(self.image)
+
 
     def update(self, dt):
-        py.draw.rect(self.image, '#3D3D3D', py.Rect(0, 0, 592, 368), border_radius=30)
-
+        self.dt = dt
+        py.draw.rect(self.image, '#3D3D3D', py.Rect(0, 0, 592, 304), border_radius=30)
+        py.draw.aaline(self.image, '#AAAAAA', (296, 8), (296, 296), 4)
+        self.updateItemBoxes(self.itemBoxes, self.items, 'item')
+        self.updateItemBoxes(self.gunBoxes, self.guns, 'gun')
 
 class Shop:
 
@@ -190,8 +215,9 @@ class Shop:
         InventorySlots(playerData, 'item', (544, 32), self.itemBoxGroup, self.allSprites)
         TextSprite(SHOPFONT, 'GUNS', 'White', (350, 208), False, self.allSprites)
         TextSprite(SHOPFONT, 'ITEMS', 'White', (510, 188), False, self.allSprites)
+        TextSprite(FONT, 'SHOP', 'White', (814, 338), False, self.allSprites)
+        ShopMenu(self.itemBoxGroup, self.allSprites)
         ItemInfo(self.itemBoxGroup, self.allSprites)
-        ShopMenu(self.allSprites)
 
     def update(self, win, dt):
         win.fill((20, 20, 20))

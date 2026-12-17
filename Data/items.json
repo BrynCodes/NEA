@@ -5,7 +5,8 @@
     "cooldown": 40,
     "timer": 0,
     "usable": true,
-    "description": "Restores 100 Health."
+    "description": "Restores 100 Health.",
+    "cost": 12
   },
   {
     "name": "Damage Potion",
@@ -13,15 +14,17 @@
     "cooldown": 40,
     "timer": 8,
     "usable": true,
-    "description": "Doubles the damage of your bullets for 8 seconds."
+    "description": "Doubles the damage of your bullets for 8 seconds.",
+    "cost": 14
   },
   {
-    "name": "Protection Potion",
+    "name": "Armour Potion",
     "filename": "ProtectionPotion.png",
     "cooldown": 45,
     "timer": 10,
     "usable": true,
-    "description": "Halves the damage you take for 10 seconds."
+    "description": "Halves the damage you take for 10 seconds.",
+    "cost": 14
   },
   {
     "name": "Speed Potion",
@@ -29,7 +32,8 @@
     "cooldown": 35,
     "timer": 8,
     "usable": true,
-    "description": "Boosts your walk speed for 8 seconds."
+    "description": "Boosts your walk speed for 8 seconds.",
+    "cost": 10
   },
   {
     "name": "Instant Reload",
@@ -37,27 +41,31 @@
     "cooldown": 30,
     "timer": 0,
     "usable": true,
-    "description": "Instantly refills your magazine."
+    "description": "Instantly refills your magazine.",
+    "cost": 8
   },
   {
     "name": "Hollow Point Bullets",
     "filename": "HollowPoint.png",
     "increase": 0.1,
     "usable": false,
-    "description": "Your bullets deal 10% more damage."
+    "description": "Your bullets deal 10% more damage.",
+    "cost": 20
   },
   {
     "name": "Armoured Plates",
     "filename": "ArmouredPlates.png",
     "increase": 0.1,
     "usable": false,
-    "description": "You take 10% less damage."
+    "description": "You take 10% less damage.",
+    "cost": 15
   },
   {
     "name": "Durability Enhancer",
     "filename": "DurabilityEnhancer.png",
     "increase": 20,
     "usable": false,
-    "description": "Increases your maximum health by 20."
+    "description": "Increases your maximum health by 20.",
+    "cost": 25
   }
 ]

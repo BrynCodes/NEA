@@ -8,7 +8,8 @@
     "auto": false,
     "chance": 0.15,
     "walkSpeed": 245,
-    "description": "Dependable semi-auto rifle with solid all around performance."
+    "description": "Dependable semi-auto rifle with solid all around performance.",
+    "cost": 10
   },
   {
     "name": "SMG",
@@ -19,7 +20,8 @@
     "auto": true,
     "chance": 0.15,
     "walkSpeed": 265,
-    "description": "Fast, lightweight SMG that keeps you on your feet while firing."
+    "description": "Fast, lightweight SMG that keeps you on your feet while firing.",
+    "cost": 6
   },
   {
     "name": "P90",
@@ -30,7 +32,8 @@
     "auto": true,
     "chance": 0.1,
     "walkSpeed": 250,
-    "description": "Rapid fire compact gun packing 50 low-damage rounds."
+    "description": "Rapid fire compact gun packing 50 low damage rounds.",
+    "cost": 14
   },
   {
     "name": "Machine Gun",
@@ -41,7 +44,8 @@
     "auto": true,
     "chance": 0.05,
     "walkSpeed": 150,
-    "description": "100 round heavy machine gun built for high fire at a slower pace."
+    "description": "100 round heavy machine gun built for high fire at a slower pace.",
+    "cost": 20
   },
   {
     "name": "Revolver",
@@ -52,7 +56,8 @@
     "auto": false,
     "chance": 0.25,
     "walkSpeed": 295,
-    "description": "Light, high impact six shooter. Every shot counts."
+    "description": "Light, high impact six shooter. Every shot counts.",
+    "cost": 6
   },
   {
     "name": "Desert Eagle",
@@ -63,7 +68,8 @@
     "auto": false,
     "chance": 0.25,
     "walkSpeed": 285,
-    "description": "Light pistol with heavy single shot damage."
+    "description": "Light pistol with heavy single shot damage.",
+    "cost": 8
   },
   {
     "name": "Sniper Rifle",
@@ -74,6 +80,7 @@
     "auto": false,
     "chance": 0.05,
     "walkSpeed": 175,
-    "description": "Heavy sniper with massive damage, slow handling, and a 3 round clip."
+    "description": "Heavy sniper with massive damage, slow handling, and a 3 round clip.",
+    "cost": 16
   }
 ]
